@@ -197,7 +197,7 @@ ${notes ? "Only use facts from the notes, unchanged." : "Only use facts you are 
 - topic: 2–5 words
 - concept: 2–3 sentences
 - table: title; head: 3–5 columns; rows: each type or stage, short cells
-- formulas: ${notes ? "only those in the notes" : "only if the topic has formulas"}; name, and latex like "f_k = \\mu_k N". Else []
+- formulas: ${notes ? "only formulas written in the notes; most notes have none, then []" : "only if the topic has formulas, else []"}; name, and latex like "a^2 + b^2 = c^2"
 - variables: each symbol in the formulas and what it means. Else []
 - takeaways: 4–6; label 1–4 words, text one sentence
 Maths in $…$.
@@ -231,10 +231,19 @@ function frictionMu(formulas: [string, string][], variables: [string, string][])
   variables.forEach((v) => (v[0] = mu(v[0])));
 }
 
-/** The model's guide, checked piece by piece: broken parts are dropped, never shown */
-export function toGuide(raw: unknown): GuideData {
+/** Notes with a formula in them: an equals sign, an arrow or maths */
+const hasFormula = (notes: string) => /=|->|→|\$|\\[a-z]+/i.test(notes);
+
+/**
+ * The model's guide, checked piece by piece: broken parts are dropped, never shown.
+ * `input` is what it was written from: a guide from notes with no formula in them gets no formulas, since any
+ * the model writes there are made up (Gemini Nano filled one with "f_k = ATP").
+ */
+export function toGuide(raw: unknown, input = ""): GuideData {
   if (!isObj(raw)) throw empty("study guide");
   const t = isObj(raw.table) ? raw.table : {};
+  // A small model sometimes writes the column names into the table's title ("Step | Location | Process")
+  const tableTitle = clean(t.title).includes("|") ? "" : clean(t.title);
   const head = arr(t.head).map(clean).filter(Boolean).slice(0, 5);
   const rows = arr(t.rows)
     .map((r) => arr(r).map(clean))
@@ -245,7 +254,7 @@ export function toGuide(raw: unknown): GuideData {
   const takeaways = arr(raw.takeaways)
     .map((x): [string, string] => (isObj(x) ? [label(clean(x.label)), wholeSentences(clean(x.text))] : ["", ""]))
     .filter(([, text]) => text && !seen.has(text.toLowerCase()) && !!seen.add(text.toLowerCase()));
-  const formulas = arr(raw.formulas)
+  const formulas = (isNotes(input) && !hasFormula(input) ? [] : arr(raw.formulas))
     .map((f): [string, string] => (isObj(f) ? [label(clean(f.name)), fixTex(clean(f.latex))] : ["", ""]))
     .filter(([, tex]) => tex && /[=\\^_]|rightarrow/.test(tex));
   const variables = formulas.length
@@ -258,7 +267,7 @@ export function toGuide(raw: unknown): GuideData {
     title: clean(raw.title) || "Your study guide",
     topic: clean(raw.topic) || "this topic",
     concept: wholeSentences(clean(raw.concept)),
-    table: head.length >= 2 && rows.length >= 2 ? { title: clean(t.title), head, rows: rows.slice(0, 6) } : null,
+    table: head.length >= 2 && rows.length >= 2 ? { title: tableTitle, head, rows: rows.slice(0, 6) } : null,
     formulas: formulas.slice(0, 4),
     variables: variables.slice(0, 6),
     takeaways: takeaways.slice(0, 6),
@@ -268,7 +277,7 @@ export function toGuide(raw: unknown): GuideData {
 }
 
 function generateGuide(input: string, o: Options, prefer: Preference) {
-  return run({ device: deviceGuidePrompt(input, o), cloud: cloudGuidePrompt(input, o) }, GUIDE_SCHEMA, prefer, toGuide);
+  return run({ device: deviceGuidePrompt(input, o), cloud: cloudGuidePrompt(input, o) }, GUIDE_SCHEMA, prefer, (raw) => toGuide(raw, input));
 }
 
 // ---------- Quiz ----------
