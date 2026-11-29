@@ -188,7 +188,7 @@ Example (a right triangle): {"type":"jsxgraph","title":"A 3-4-5 right triangle",
 Example (a graph): {"type":"jsxgraph","title":"y = x² − 4","shapes":["axis([0, 0], [1, 0]);","axis([0, 0], [0, 1]);","f = function(x) { return x^2 - 4; };","functiongraph(f, -3, 3);","P = point(-2, 0);","Q = point(2, 0);"]}
 molecule: shapes is one line, the compound's SMILES string (water "O", ethanol "CCO", carbon dioxide "O=C=O", benzene "c1ccccc1"). The title names the compound and its formula.`;
 
-const CHECK_RULES = `check: one multiple-choice question on this part's goal that tests understanding, not word recall. why = one sentence explaining the right answer, correct = the right answer, wrong = 2–3 plausible wrong answers in the same style and length.`;
+const CHECK_RULES = `check: one multiple-choice question on this part's goal that tests understanding, not word recall. why = one sentence explaining the right answer, correct = the right answer, wrong = 2–3 plausible wrong answers in the same style and length. Exactly one answer is right: every wrong answer is clearly false (never another true fact, use, example or function of the same thing).`;
 
 const planText = (o: LessonOutline) => o.parts.map((p, i) => `${i + 1}. ${p.heading}: ${p.goal}`).join("\n");
 
@@ -662,7 +662,7 @@ ${material(input, 8000)}`;
 ${language(o)} ${level(o)}
 The lesson's parts:
 ${planText(outline)}
-${i === 0 ? `This is the opening part. Its first sentence says what ${outline.course?.title || outline.title} is, in plain words; then what it's for and where the student meets it in real life. Don't open with a wider field (not "Biology is…" for photosynthesis).\n` : ""}
+${i > 0 ? `Earlier parts already introduced ${outline.course?.title || outline.title}: don't define it or say what it is again. Start with this part's own idea.\n` : ""}${i === 0 ? `This is the opening part. Its first sentence says what ${outline.course?.title || outline.title} is, in plain words; then what it's for and where the student meets it in real life. Don't open with a wider field (not "Biology is…" for photosynthesis).\n` : ""}
 ${DEVICE_BLOCK_RULES}
 
 ${CHECK_RULES}

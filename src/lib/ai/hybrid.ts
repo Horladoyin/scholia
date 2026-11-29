@@ -241,7 +241,18 @@ export async function generate(prompt: PerSide, { system = "", prefer = "device"
     if (!text) text = final.text();
     return { text, where: source === InferenceSource.ON_DEVICE ? "device" : "cloud" };
   };
-  if (prefer === "cloud" || !(prefer === "device-only" || (await deviceUsable(files)))) return inCloud();
+  if (prefer === "cloud" || !(prefer === "device-only" || (await deviceUsable(files)))) {
+    // ONLY_IN_CLOUD: if the cloud can't answer, the SDK's own fallback would run the cloud prompt on Gemini Nano
+    // unwatched (minutes when it gets stuck), so the fallback is done here, watched, with the device prompt
+    try {
+      return await inCloud("cloud-only");
+    } catch (e) {
+      if (signal?.aborted || !(await deviceUsable(files))) throw e;
+      console.warn("[Scholia] the cloud couldn't answer, answering on the device:", e);
+      onText?.("");
+      return onDevice((sig) => model(pick(system, "device"), "device", undefined, images, sig), withFiles(pick(prompt, "device"), files), { signal, onText, limitMs: deviceLimitMs });
+    }
+  }
   try {
     return await onDevice((sig) => model(pick(system, "device"), prefer, undefined, images, sig), withFiles(pick(prompt, "device"), files), { signal, onText, limitMs: deviceLimitMs });
   } catch (e) {
@@ -300,7 +311,18 @@ export async function generateJson<T>(prompt: PerSide, json: PerSide<JsonSchema>
   };
   const t0 = performance.now();
   const since = (t: number) => Math.round(performance.now() - t);
-  if (prefer === "cloud" || (prefer === "device" && !(await deviceUsable(files)))) return { ...(await cloud()), fellBack: false, ms: since(t0) };
+  if (prefer === "cloud" || (prefer === "device" && !(await deviceUsable(files)))) {
+    // ONLY_IN_CLOUD: if the cloud can't answer, the SDK's own fallback would run the cloud prompt on Gemini Nano
+    // unwatched (minutes when it gets stuck), so the fallback is done here, watched, with the device prompt
+    try {
+      return { ...(await cloud("cloud-only")), fellBack: false, ms: since(t0) };
+    } catch (e) {
+      if (signal?.aborted || !(await deviceUsable(files))) throw e;
+      console.warn("[Scholia] the cloud couldn't answer, writing it on the device:", e);
+      const t1 = performance.now();
+      return { ...(await device("device")), fellBack: false, ms: since(t1) };
+    }
+  }
   try {
     return { ...(await device(prefer)), fellBack: false, ms: since(t0) };
   } catch (e) {

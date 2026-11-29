@@ -173,7 +173,7 @@ function generateSummary(input: string, o: Options, prefer: Preference) {
 - tldr: the whole thing in one sentence
 - points: 8–12 key points in reading order, each one sentence. Mark **key words** in bold. level 1 = must know (about a third), 2 = important detail, 3 = extra detail
 - terms: up to 6 key terms with one-line meanings
-- quiz: 3 multiple-choice questions to check understanding. For each: why = one sentence explaining the right answer, correct = the right answer, wrong = 3 plausible wrong answers in the same style and length
+- quiz: 3 multiple-choice questions to check understanding. For each: why = one sentence explaining the right answer, correct = the right answer, wrong = 3 plausible wrong answers in the same style and length. Exactly one answer is right: every wrong answer is clearly false (never another true fact, use, example or function of the same thing).
 Only use what the material says.
 ${richRules("A point")}
 
@@ -238,7 +238,7 @@ Difficulty — ${DIFFICULTY[o.difficulty] || DIFFICULTY.Medium}
 - title: "<Subject>: <topic>" (e.g. "Physics: Newton's laws")
 - topic: the topic in 2–5 words
 - each question: why = a one-to-two sentence explanation of the right answer, correct = the right answer, wrong = 3 plausible wrong answers in the same style and length as the right one, and a 2–4 word subtopic it tests (reuse subtopic names so results can be grouped)
-No trick questions, no "all of the above".
+No trick questions, no "all of the above". Exactly one answer is right: every wrong answer is clearly false (never another true fact, use, example or function of the same thing).
 ${richRules("A question")} Options and explanations: inline formatting only.
 
 Material:
