@@ -8,6 +8,7 @@ import { useSettings } from "@/hooks/use-settings";
 import { saveRequest } from "@/hooks/use-study-request";
 import { fileKind, FileReadError, readFileText } from "@/lib/read-file";
 import { deviceMaxChars } from "@/lib/ai/hybrid";
+import { isNotes } from "@/lib/ai/study";
 import { PATHS, TOOL_PAGES } from "@/lib/routes";
 import { readString, remove, writeString } from "@/lib/storage";
 import { useShell, useShellHandlers } from "@/components/sites/scholia/shell/shell-context";
@@ -257,6 +258,15 @@ export function HomeView() {
       where = "Cloud";
       tip = `This is a long document (about ${k(length)} characters). Gemini Nano can read about ${k(budget)}, so Scholia reads all of it in the cloud.`;
     } else tip = `${tip} This is a long document (about ${k(length)} characters): Gemini Nano reads the first ${k(budget)}.`;
+  }
+  // A study guide on a topic alone: Gemini Nano would have to supply the facts itself, and it gets them wrong too
+  // often (README, Known limitations). So on Hybrid and online the cloud writes it; notes and files stay on the device.
+  const topicOnly = tool === "guide" && !files.length && !!text.trim() && !isNotes(text.trim());
+  if (topicOnly && where === "On-device" && status.device !== "checking") {
+    if (pick === "auto" && !status.deviceOnly && status.online) {
+      where = "Cloud";
+      tip = "A guide on a topic alone is written in the cloud, which knows the subject better. Paste your notes and Gemini Nano writes it on your device, from your facts.";
+    } else tip = `${tip} With a topic alone, Gemini Nano writes from what it knows, so check the facts.`;
   }
   function choosePick(p: AiPick) {
     setAiPick(p);

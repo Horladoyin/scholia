@@ -166,7 +166,7 @@ const LEVELS: Record<string, string> = {
 };
 
 /** Notes or a document (use only what it says) vs. a topic or question (write what's well established) */
-const isNotes = (input: string) => input.length > 400 || input.split(/\n/).filter((l) => l.trim()).length > 4;
+export const isNotes = (input: string) => input.length > 400 || input.split(/\n/).filter((l) => l.trim()).length > 4;
 
 /**
  * The cloud prompt. Gemini Nano gets a shorter one (deviceGuidePrompt): the same fields in fewer words,
@@ -217,7 +217,19 @@ export function fixTex(t: string): string {
     .trim();
 }
 
-const label = (s: string) => s.replace(/\*\*/g, "").replace(/[:.\s]+$/, "").trim();
+/** A takeaway's label: "**Surface area myth:**" -> "Surface area myth"; a bare number ("1:") isn't one */
+const label = (s: string) => {
+  const t = s.replace(/\*\*/g, "").replace(/[:.\s]+$/, "").trim();
+  return /^[\d\s.)#-]*$/.test(t) ? "" : t;
+};
+
+/** The coefficient of friction is mu: a model now and then writes nu (`\nu`) for it, so swap it when the key says friction */
+function frictionMu(formulas: [string, string][], variables: [string, string][]) {
+  if (!variables.some(([sym, m]) => /\\nu/.test(sym) && /coefficient/i.test(m) && /friction/i.test(m))) return;
+  const mu = (t: string) => t.replace(/\\nu(?![a-z])/g, "\\mu");
+  formulas.forEach((f) => (f[1] = mu(f[1])));
+  variables.forEach((v) => (v[0] = mu(v[0])));
+}
 
 /** The model's guide, checked piece by piece: broken parts are dropped, never shown */
 export function toGuide(raw: unknown): GuideData {
@@ -241,6 +253,7 @@ export function toGuide(raw: unknown): GuideData {
         .map((v): [string, string] => (isObj(v) ? [fixTex(clean(v.symbol)), clean(v.meaning)] : ["", ""]))
         .filter(([sym, m]) => sym && m && sym.length <= 24)
     : [];
+  frictionMu(formulas, variables);
   const guide: GuideData = {
     title: clean(raw.title) || "Your study guide",
     topic: clean(raw.topic) || "this topic",

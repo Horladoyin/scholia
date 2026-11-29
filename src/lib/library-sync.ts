@@ -71,10 +71,17 @@ function onAccount(u: FirebaseUser | null) {
   writeJson(OWNER, { uid: u.uid, guest: u.isAnonymous });
 
   const col = collection(db, "users", u.uid, "library");
+  // Items the rules refused, at the version refused: not sent again until they change. (A refused write is undone
+  // in the local cache, which fires the snapshot, which would upload it again, every second or so.)
+  const refused = new Map<string, string>();
   const push = (items: SavedStudy[]) => {
     for (const x of items) {
       const d = toDoc(x);
-      if (d) setDoc(doc(col, x.id), d).catch((e) => console.warn("[Scholia] library item not saved to the cloud", e));
+      if (!d || refused.get(x.id) === stamp(x)) continue;
+      setDoc(doc(col, x.id), d).catch((e: unknown) => {
+        if ((e as { code?: string })?.code === "permission-denied") refused.set(x.id, stamp(x));
+        console.warn("[Scholia] library item not saved to the cloud", e);
+      });
     }
   };
   const removeDocs = (ids: string[]) => {

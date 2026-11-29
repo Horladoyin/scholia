@@ -12,7 +12,7 @@ service cloud.firestore {
         let d = request.resource.data;
         return d.keys().hasOnly(['type', 'title', 'meta', 'progress', 'where', 'savedAt', 'updatedAt', 'data'])
           && d.keys().hasAll(['type', 'title', 'savedAt', 'updatedAt', 'data'])
-          && d.type in ['learn', 'summary', 'quiz', 'flashcards']
+          && d.type in ['guide', 'quiz', 'flashcards', 'learn', 'summary']
           && d.title is string && d.title.size() <= 300
           && d.data is string && d.data.size() <= 900000
           && d.savedAt is string && d.updatedAt is string
