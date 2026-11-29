@@ -537,7 +537,6 @@ html.dark:where([data-page="learn"]) {
   .ln-part-k { display: flex; align-items: center; gap: 8px; font: 500 13px var(--font-app-sans), system-ui, sans-serif; color: var(--ln-muted); }
   .ln-title { margin-top: 6px; font: 500 clamp(1.9rem, 1.3rem + 2.2vw, 2.8rem)/1.08 var(--font-app-sans), system-ui, sans-serif; letter-spacing: -0.015em; color: var(--ln-text); text-wrap: balance; }
   .ln-hook { margin-top: 12px; max-width: 58ch; font: 400 18px/1.55 var(--font-app-sans), system-ui, sans-serif; color: var(--ln-body); text-wrap: pretty; }
-  .ln-route-note { margin-top: 10px; max-width: 64ch; font: 400 13px/1.5 var(--font-app-sans), system-ui, sans-serif; color: var(--ln-muted); }
   .ln-header { margin-bottom: 28px; }
   .ln-offline { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 9999px; border: 1px solid var(--ln-line); background: var(--ln-surface); font-size: 12px; font-weight: 600; color: var(--ln-tip); }
 

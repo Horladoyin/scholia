@@ -248,8 +248,11 @@ export function HomeView() {
     tip = "Runs on your device when a local model is available, and switches to the cloud automatically when it isn't.";
   }
   // A choice made in the pill's menu, when it can run right now (otherwise Hybrid applies)
-  const deviceBlock =
-    status.device === "checking" ? "Checking for the on-device model…" : status.device !== "available" ? "Gemini Nano isn’t ready in this browser." : cloudReason ? `${language} needs the cloud.` : "";
+  // Learn writes whole courses, and only the cloud model does that well (Gemini Nano gets stuck on work this long)
+  const learn = tool === "learn";
+  const deviceBlock = learn
+    ? "Learn writes whole courses in the cloud."
+    : status.device === "checking" ? "Checking for the on-device model…" : status.device !== "available" ? "Gemini Nano isn’t ready in this browser." : cloudReason ? `${language} needs the cloud.` : "";
   const cloudBlock = status.deviceOnly ? "On-device only is on in Settings." : !status.online ? "You’re offline." : "";
   const pick: AiPick = (aiPick === "device" && deviceBlock) || (aiPick === "cloud" && cloudBlock) ? "auto" : aiPick;
   if (pick === "device") {
@@ -268,6 +271,18 @@ export function HomeView() {
       where = "Cloud";
       tip = `This is a long document (about ${k(length)} characters). Gemini Nano can read about ${k(budget)}, so Scholia reads all of it in the cloud.`;
     } else tip = `${tip} This is a long document (about ${k(length)} characters): Gemini Nano reads the first ${k(budget)}.`;
+  }
+  if (learn) {
+    if (status.deviceOnly) {
+      where = "Paused";
+      tip = "Learn writes whole courses with Gemini in the cloud, so it’s off while On-device only is on. Summary, Quiz and Flashcards run on your device.";
+    } else if (!status.online) {
+      where = "Paused";
+      tip = "Learn writes whole courses with Gemini in the cloud, so it needs a connection. Summary, Quiz and Flashcards work offline on your device.";
+    } else {
+      where = "Cloud";
+      tip = "Learn writes whole courses with Gemini in the cloud. The chat beside each lesson runs on your device when it can.";
+    }
   }
   function choosePick(p: AiPick) {
     setAiPick(p);
@@ -299,7 +314,7 @@ export function HomeView() {
       fileNames: files.map((x) => x.file.name),
       options: options[tool],
       route: where === "Cloud" ? "cloud" : "device",
-      ...(pick === "auto" ? {} : { ai: pick }),
+      ...(pick === "auto" || learn ? {} : { ai: pick }),
       reason: pick === "cloud" ? "You picked Cloud for this one." : where === "Cloud" ? tip : "",
     });
     router.push(PATHS[tool]);

@@ -25,21 +25,7 @@
       "defaultValue": {
         "value": "90"
       },
-      "description": "Longest Gemini Nano may take on one lesson part before the cloud writes it, in seconds (20 to 300; course and topic plans get two thirds)",
-      "valueType": "NUMBER"
-    },
-    "device_max_stalls": {
-      "defaultValue": {
-        "value": "2"
-      },
-      "description": "Times Gemini Nano may get stuck in one Learn course before the rest of the course is written in the cloud (1 to 10)",
-      "valueType": "NUMBER"
-    },
-    "device_course_max_topics": {
-      "defaultValue": {
-        "value": "2"
-      },
-      "description": "The biggest Learn course, in topics, that Gemini Nano writes when the cloud can be reached; a bigger course is written in the cloud (1 to 12)",
+      "description": "Longest Gemini Nano may take on one answer before Scholia stops it and the cloud writes it, in seconds (20 to 300)",
       "valueType": "NUMBER"
     },
     "device_max_input_chars": {

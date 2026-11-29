@@ -20,11 +20,11 @@ const cloudModel = () => rcString("hybrid_cloud_model");
  *  - "device": on-device first, cloud if the device can't (PREFER_ON_DEVICE)
  *  - "cloud": cloud first, on-device if the cloud can't be reached (PREFER_IN_CLOUD)
  *  - "device-only": never leave the device (ONLY_ON_DEVICE; the "On-device only" setting)
+ *  - "cloud-only": only the cloud (ONLY_IN_CLOUD): work too long for Gemini Nano (Learn's courses), and the cloud
+ *    writing what Nano couldn't. No quiet slip back to the device.
  */
-export type Preference = "device" | "cloud" | "device-only";
-
-/** "cloud-only" is internal: the cloud writing what Gemini Nano couldn't, with no quiet slip back to the device */
-type Mode = Preference | "cloud-only";
+export type Preference = "device" | "cloud" | "device-only" | "cloud-only";
+type Mode = Preference;
 
 const MODES: Record<Mode, InferenceMode> = {
   device: InferenceMode.PREFER_ON_DEVICE,
@@ -241,13 +241,13 @@ export async function generate(prompt: PerSide, { system = "", prefer = "device"
     if (!text) text = final.text();
     return { text, where: source === InferenceSource.ON_DEVICE ? "device" : "cloud" };
   };
-  if (prefer === "cloud" || !(prefer === "device-only" || (await deviceUsable(files)))) {
+  if (prefer === "cloud" || prefer === "cloud-only" || !(prefer === "device-only" || (await deviceUsable(files)))) {
     // ONLY_IN_CLOUD: if the cloud can't answer, the SDK's own fallback would run the cloud prompt on Gemini Nano
     // unwatched (minutes when it gets stuck), so the fallback is done here, watched, with the device prompt
     try {
       return await inCloud("cloud-only");
     } catch (e) {
-      if (signal?.aborted || !(await deviceUsable(files))) throw e;
+      if (signal?.aborted || prefer === "cloud-only" || !(await deviceUsable(files))) throw e;
       console.warn("[Scholia] the cloud couldn't answer, answering on the device:", e);
       onText?.("");
       return onDevice((sig) => model(pick(system, "device"), "device", undefined, images, sig), withFiles(pick(prompt, "device"), files), { signal, onText, limitMs: deviceLimitMs });
@@ -311,13 +311,13 @@ export async function generateJson<T>(prompt: PerSide, json: PerSide<JsonSchema>
   };
   const t0 = performance.now();
   const since = (t: number) => Math.round(performance.now() - t);
-  if (prefer === "cloud" || (prefer === "device" && !(await deviceUsable(files)))) {
+  if (prefer === "cloud" || prefer === "cloud-only" || (prefer === "device" && !(await deviceUsable(files)))) {
     // ONLY_IN_CLOUD: if the cloud can't answer, the SDK's own fallback would run the cloud prompt on Gemini Nano
     // unwatched (minutes when it gets stuck), so the fallback is done here, watched, with the device prompt
     try {
       return { ...(await cloud("cloud-only")), fellBack: false, ms: since(t0) };
     } catch (e) {
-      if (signal?.aborted || !(await deviceUsable(files))) throw e;
+      if (signal?.aborted || prefer === "cloud-only" || !(await deviceUsable(files))) throw e;
       console.warn("[Scholia] the cloud couldn't answer, writing it on the device:", e);
       const t1 = performance.now();
       return { ...(await device("device")), fellBack: false, ms: since(t1) };

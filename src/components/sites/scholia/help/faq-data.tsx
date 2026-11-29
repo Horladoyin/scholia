@@ -27,11 +27,11 @@ export const FAQS: Faq[] = [
     id: "q1",
     topic: "start",
     q: "What is Scholia?",
-    text: "Scholia is a study helper with four tools: Learn writes you a step-by-step lesson, Summary shortens your notes, Quiz tests you on them and Flashcards turns them into cards. All four run on the AI built into your browser when they can, so they are fast, private and work offline, and switch to the cloud when they can't.",
+    text: "Scholia is a study helper with four tools: Learn writes you a step-by-step course, Summary shortens your notes, Quiz tests you on them and Flashcards turns them into cards. Summary, Quiz, Flashcards and the study chat run on the AI built into your browser when they can, so they are fast, private and work offline, and switch to the cloud when they can't. Learn writes whole courses, which is long work, so it runs in the cloud.",
     a: (
       <>
         Scholia is a study helper with four tools: <b>Learn</b> writes you a step-by-step lesson, <b>Summary</b> shortens your notes, <b>Quiz</b> tests you on them and <b>Flashcards</b> turns them into cards.
-        All four run on the AI built into your browser when they can, so they are fast, private and work offline, and switch to the cloud when they can’t.
+        Summary, Quiz, Flashcards and the study chat run on the AI built into your browser when they can, so they are fast, private and work offline, and switch to the cloud when they can’t. Learn writes whole courses, which is long work, so it runs in the cloud.
       </>
     ),
   },
@@ -146,10 +146,10 @@ export const FAQS: Faq[] = [
     id: "q11",
     topic: "offline",
     q: "Does Scholia work offline?",
-    text: "Yes, as long as the built-in model is ready on your device. Learn, Summary, Quiz and Flashcards keep working, and everything in your Library opens without a connection.",
+    text: "Yes, as long as the built-in model is ready on your device. Summary, Quiz, Flashcards and the study chat keep working, and everything in your Library opens without a connection, including courses you've made. Learn needs a connection to write a new course.",
     a: (
       <>
-        Yes, as long as the built-in model is ready on your device. Learn, Summary, Quiz and Flashcards keep working, and everything in your <Link href="/library/">Library</Link> opens without a connection.
+        Yes, as long as the built-in model is ready on your device. Summary, Quiz, Flashcards and the study chat keep working, and everything in your <Link href="/library/">Library</Link> opens without a connection, including courses you’ve made. Learn needs a connection to write a new course.
       </>
     ),
   },

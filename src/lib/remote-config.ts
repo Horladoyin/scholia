@@ -16,12 +16,8 @@ const RC_DEFAULTS = {
   lesson_max_parts: "4",
   /** Most topics a Learn course's roadmap can have (4 to 20); a bigger subject groups neighbouring members, never drops them */
   course_max_topics: "12",
-  /** Longest Gemini Nano may take on one lesson part before the cloud writes it (seconds; plans get two thirds) */
+  /** Longest Gemini Nano may take on one answer before Scholia stops it and the cloud writes it (seconds) */
   device_time_limit_s: "90",
-  /** Times Gemini Nano may get stuck in one Learn course before the rest of it is written in the cloud */
-  device_max_stalls: "2",
-  /** The biggest course (in topics) Gemini Nano writes when the cloud can be reached; a bigger one is written in the cloud */
-  device_course_max_topics: "2",
   /** The most material (characters) Gemini Nano gets; a longer document goes to the cloud, which reads all of it */
   device_max_input_chars: "6000",
   /** Gemini TTS model for the speaker buttons (cloud only) */

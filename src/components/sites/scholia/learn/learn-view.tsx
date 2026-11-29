@@ -288,7 +288,7 @@ export function LearnView() {
           {phase === "offline" && (
             <div className="ln-notice">
               <h1 className="ln-notice-t">You’re offline.</h1>
-              <p className="ln-notice-d">The on-device model isn’t ready on this computer, so the course needs a connection. It will be planned as soon as you’re back online.</p>
+              <p className="ln-notice-d">Learn writes courses in the cloud, so this one needs a connection. It will be planned as soon as you’re back online.</p>
             </div>
           )}
 
@@ -334,7 +334,6 @@ export function LearnView() {
                     </span>
                   )}
                 </div>
-                {lesson.routeNote && <p className="ln-route-note">{lesson.routeNote}</p>}
               </header>
 
               <div className="ln-layout">
@@ -406,7 +405,7 @@ export function LearnView() {
                   {topic.phase === "offline" && (
                     <div className="ln-wait">
                       <span className="ln-wait-dot" aria-hidden="true" />
-                      You’re offline and the on-device model isn’t ready, so this topic will be written when the connection is back.
+                      You’re offline. This topic will be written in the cloud when the connection is back.
                     </div>
                   )}
 

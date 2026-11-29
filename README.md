@@ -16,7 +16,7 @@ Scholia turns that around. When Chrome's built-in model is ready, a lesson, quiz
 
 | Tool | What you get |
 |---|---|
-| **Learn** | A course page, not a chat: a roadmap of topics, each written as a short lesson when you open it. Parts explain key terms first, then how and why, with worked steps, tables, code, a diagram (flowcharts, graphs, molecules) and a check question. |
+| **Learn** | A course page, not a chat, written in the cloud: a roadmap of topics, each written as a short lesson when you open it. Parts explain key terms first, then how and why, with worked steps, tables, code, a diagram (flowcharts, graphs, molecules) and a check question. |
 | **Summary** | Short, medium or detailed, as paragraphs or bullet points. |
 | **Quiz** | 5 to 20 questions at three difficulty levels, marked as you go. |
 | **Flashcards** | 10 to 30 cards to flip, shuffle and study. |
@@ -35,6 +35,7 @@ All four tools and the study chat go through one module, [`src/lib/ai/hybrid.ts`
 |---|---|---|
 | **Hybrid** (default) | `PREFER_ON_DEVICE` | Gemini Nano writes it; the cloud takes over if the device can't |
 | **Cloud** | `PREFER_IN_CLOUD` | The student picks Cloud, or a long question in the study chat |
+| **Cloud only** | `ONLY_IN_CLOUD` | Learn's courses, long documents, and the cloud writing what Gemini Nano couldn't. If the cloud fails, Scholia's own guarded fallback runs on the device, never the SDK's unguarded one. Learn has no fallback: a course waits for the connection |
 | **On-device only** | `ONLY_ON_DEVICE` | The "On-device only" setting: nothing is ever sent to the cloud |
 
 The student chooses per request with the AI pill in the composer, and the sidebar shows live status for the on-device model, the cloud and the internet connection.
@@ -43,12 +44,12 @@ Structured output keeps the results reliable on both models. Quizzes, decks, sum
 
 **Short work on the device, long work in the cloud.** Scholia measures the request before choosing where it runs:
 - **A long document** (more than about 6,000 characters, set in Remote Config) is read in full in the cloud, because Gemini Nano's context window is small. The AI pill says so before you send. Offline, or with "On-device only", Gemini Nano reads the start of the document, and the pill says that too.
-- **Learn:** on Hybrid, the cloud plans the course (one quick call), because the plan shapes everything after it. A short lesson (one or two topics) is then written by Gemini Nano. A whole course is written in the cloud, and the page says why.
+- **Learn runs in the cloud.** A course means dozens of long, structured answers: a plan, then 2 to 4 parts per topic, each with blocks, a diagram and a check question. We tested it on Gemini Nano on a mid-range GPU (GTX 1650, Chrome's low-tier Nano build). Short parts took 15 to 50 seconds. Plans came out thin (one 5-part lesson, or 12 overlapping topics). Some check questions had several right answers, and most of Nano's diagram code didn't draw. In the cloud, the same course is planned in 2 to 3 seconds and each part takes a few seconds. So Learn is the app's cloud tool. The chat beside each lesson stays hybrid, and saved courses open offline.
 - **The study chat:** a long question goes to the cloud.
 
-**One feature, two prompts.** Each request has a short prompt for Gemini Nano and the full one for the cloud. The SDK takes a system prompt per side (`onDeviceParams.createOptions.initialPrompts` and `inCloudParams.systemInstruction`), and the request text and schema are picked per side too. Nano starts in a few seconds and follows the rules that matter. It writes lesson parts without diagrams, because the diagram code it writes rarely draws; when the cloud can be reached, the cloud draws one for each part.
+**One feature, two prompts.** Summary, Quiz and Flashcards send Gemini Nano a shorter prompt than the cloud. Nano gets inline formatting only and the part of the material it can take; the cloud gets the full rules and the whole document. The SDK takes a system prompt per side (`onDeviceParams.createOptions.initialPrompts` and `inCloudParams.systemInstruction`), and `generateJson` picks the request text and schema per side too.
 
-**A guard on Gemini Nano.** In testing on a mid-range GPU, Nano sometimes got stuck while held to a JSON schema. It kept writing blank space or the same words until Chrome cut it off, after about five minutes. The SDK doesn't pass a request's abort signal on to Chrome, so Scholia gives Chrome one through the prompt options and watches the answer as it streams. If Nano gets stuck, stops making progress or runs past a time limit, Scholia stops it and the cloud writes that step, usually in a few seconds. After two stalls in a course, the rest of the course is written in the cloud. With "On-device only", Scholia tries once more on the device instead. The limits are in Remote Config.
+**A guard on Gemini Nano.** In testing on a mid-range GPU, Nano sometimes got stuck while held to a JSON schema. It kept writing blank space or the same words until Chrome cut it off, after about five minutes. The SDK doesn't pass a request's abort signal on to Chrome, so Scholia gives Chrome one through the prompt options and watches the answer as it streams. If Nano gets stuck, stops making progress or runs past a time limit, Scholia stops it and the cloud writes that step, usually in a few seconds. With "On-device only", Scholia tries once more on the device instead. The time limit is in Remote Config.
 
 ### Other Firebase products
 
@@ -57,7 +58,7 @@ Structured output keeps the results reliable on both models. Quizzes, decks, sum
 | **App Check** (reCAPTCHA Enterprise) | Protects the AI quota; limited-use tokens on AI calls | [`src/lib/firebase.ts`](src/lib/firebase.ts) |
 | **Authentication** | A guest account on first visit, upgraded to Google sign-in without losing the library | [`src/lib/auth.ts`](src/lib/auth.ts), [`src/lib/api/firebase.ts`](src/lib/api/firebase.ts) |
 | **Cloud Firestore** | Syncs the library per user, with the offline cache on | [`src/lib/library-sync.ts`](src/lib/library-sync.ts), [`firestore.rules`](firestore.rules) |
-| **Remote Config** | Cloud model, lesson length, course size, the long-document limit, the biggest course Gemini Nano writes, its time limit and stall count, and the TTS model, all changed without a redeploy | [`src/lib/remote-config.ts`](src/lib/remote-config.ts), [`remoteconfig.template.json`](remoteconfig.template.json) |
+| **Remote Config** | Cloud model, lesson length, course size, the long-document limit, Gemini Nano's time limit and the TTS model, all changed without a redeploy | [`src/lib/remote-config.ts`](src/lib/remote-config.ts), [`remoteconfig.template.json`](remoteconfig.template.json) |
 
 ## Try it (for judges)
 

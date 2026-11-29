@@ -5,18 +5,19 @@ import type { CourseRoadmap, LessonOutline, LessonPart, SavedCourse, Where } fro
 import { useRouter } from "next/navigation";
 import { readJson, remove } from "@/lib/storage";
 import { itemPath, requestKey } from "@/lib/routes";
-import { hybridConfigured } from "@/lib/ai/hybrid";
-import { rcNumber } from "@/lib/remote-config";
+import { hybridConfigured, type Preference } from "@/lib/ai/hybrid";
 import { generateCourseRoadmap, generateLessonOutline, generateLessonPart, lessonToCourse, rewriteLessonPart } from "@/lib/ai/lesson";
-import { friendly, preferFor, type StudyRequest } from "@/hooks/use-study-request";
+import { friendly, type StudyRequest } from "@/hooks/use-study-request";
 import { findInLibrary, onLibraryChange, saveToLibrary, setLibraryProgress, updateLibraryRequest } from "@/lib/library";
 
-/** Remote Config `device_max_stalls` (1–10) */
-const maxStalls = () => Math.min(10, Math.max(1, Math.round(rcNumber("device_max_stalls")) || 2));
-/** Remote Config `device_course_max_topics` (1–12): a bigger course is written in the cloud when it can be reached */
-const deviceCourseMax = () => Math.min(12, Math.max(1, Math.round(rcNumber("device_course_max_topics")) || 2));
+/**
+ * Learn writes whole courses, which only the cloud model does well: tested on a mid-range GPU, Gemini Nano wrote
+ * thin plans and got stuck on long answers. So every Learn request is ONLY_IN_CLOUD, and offline a course waits
+ * for the connection. The chat beside each lesson stays hybrid.
+ */
+const LEARN: Preference = "cloud-only";
 
-/** "offline": waiting for the connection to come back (no on-device model here); written as soon as it does */
+/** "offline": waiting for the connection to come back (Learn writes in the cloud); written as soon as it does */
 export type PartState = "idle" | "writing" | "ready" | "error" | "offline";
 
 /** A topic's lesson: "idle" until its turn, then planned, then its parts written one by one */
@@ -128,11 +129,11 @@ function nextJob(s: LessonState): Job | null {
 /**
  * Learn: a course. The roadmap is written first, with as many topics as the subject needs. Each topic is a
  * short lesson of parts, planned and written when the learner gets to it (and the next one just ahead).
- * Hybrid: on the device when Gemini Nano is ready (so it keeps going offline), else in the cloud.
+ * In the cloud (see LEARN).
  * What's written is saved in the library as it arrives. Like the other tools, the course is picked by its link:
  * /learn/?id=… opens a saved course (and carries on writing it), /learn/ plans the one just asked for on Home,
  * then the URL becomes its link once the roadmap is saved (see useStudyRequest).
- * Without a connection and without the on-device model, writing waits and carries on when it comes back.
+ * Without a connection, writing waits and carries on when it comes back.
  */
 export function useLesson(id: string | null | undefined) {
   const router = useRouter();
@@ -163,31 +164,6 @@ export function useLesson(id: string | null | undefined) {
     };
   }, []);
   const writing = useRef(false);
-  /**
-   * Times Gemini Nano got stuck or ran too long in this course. After two, the rest of the course is written in
-   * the cloud (unless the user keeps it on the device), so the learner isn't left waiting on every part.
-   */
-  const stalls = useRef(0);
-  const [stalledOut, setStalledOut] = useState(false);
-  /**
-   * Where to write what's next, on Hybrid: a short lesson on Gemini Nano; a big course (more topics than
-   * device_course_max_topics) in the cloud, like a long document; and everything in the cloud once Nano has got
-   * stuck maxStalls() times. Offline, Nano writes it all. The user's own pick (Cloud, On-device) always wins.
-   */
-  const preferNow = useCallback(() => {
-    const p = preferFor(saved.current);
-    if (p !== "device" || isOffline()) return p;
-    const big = (live.current.roadmap?.topics.length || 0) > deviceCourseMax();
-    return big || stalls.current >= maxStalls() ? "cloud" : p;
-  }, []);
-  const noteStall = useCallback((why: string | undefined) => {
-    if (!why) return;
-    stalls.current++;
-    if (stalls.current === maxStalls() && preferFor(saved.current) === "device") {
-      console.info(`[Scholia] Gemini Nano got stuck ${maxStalls()} times (last: ${why}) in this course, so the rest is written in the cloud`);
-      setStalledOut(true);
-    }
-  }, []);
 
   const persist = useCallback((s: LessonState) => {
     if (!s.roadmap || !s.roadmapWhere) return;
@@ -235,13 +211,12 @@ export function useLesson(id: string | null | undefined) {
         if (!job) return;
         const { t } = job;
         const o = saved.current.options || {};
-        const prefer = preferNow();
+        const prefer = LEARN;
         if (job.kind === "plan") {
           setTopic(t, (x) => ({ ...x, phase: "planning", error: "" }));
           try {
             const res = await generateLessonOutline(s.input, o, prefer, undefined, s.roadmap, t);
             if (!mounted.current || id !== run.current) return;
-            noteStall(res.stalled);
             const n = res.data.parts.length;
             setTopic(t, () => ({ phase: "ready", outline: res.data, outlineWhere: res.where, parts: Array(n).fill(null), states: Array(n).fill("idle"), answers: Array(n).fill(null), error: "" }));
             persist(live.current);
@@ -264,13 +239,12 @@ export function useLesson(id: string | null | undefined) {
         try {
           const part = await generateLessonPart(s.input, tr.outline, i, o, prefer);
           if (!mounted.current || id !== run.current) return;
-          noteStall(part.stalled);
           setTopic(t, (x) => ({ ...x, parts: x.parts.map((v, j) => (j === i ? part : v)), states: x.states.map((v, j): PartState => (j === i ? "ready" : v)) }));
           persist(live.current);
         } catch (e) {
           if (!mounted.current || id !== run.current) return;
           if (isOffline()) {
-            // No device model and no connection: wait for it (the "online" listener carries on)
+            // No connection: wait for it (the "online" listener carries on)
             setTopic(t, (x) => ({ ...x, states: x.states.map((v, j): PartState => (j === i || v === "idle" ? "offline" : v)) }), { offline: true });
             return;
           }
@@ -282,14 +256,12 @@ export function useLesson(id: string | null | undefined) {
     } finally {
       writing.current = false;
     }
-  }, [persist, setTopic, preferNow, noteStall]);
+  }, [persist, setTopic]);
 
   const start = useCallback(
     async (r: StudyRequest) => {
       const id = ++run.current;
       writing.current = false;
-      stalls.current = 0;
-      setStalledOut(false);
       const input = (r.prompt || "").trim();
       saved.current = { ...r, course: undefined, lesson: undefined, libraryId: undefined };
       if (!input) return;
@@ -303,17 +275,13 @@ export function useLesson(id: string | null | undefined) {
         const key = [JSON.stringify(r.options || {}), input].join("\n");
         let job = planning.get(key);
         if (!job) {
-          // The plan shapes the whole course, so on Hybrid the cloud writes it when it can be reached (one quick call);
-          // Gemini Nano plans only offline
-          const p = preferFor(r);
-          job = generateCourseRoadmap(input, r.options || {}, p === "device" && !isOffline() ? "cloud" : p);
+          job = generateCourseRoadmap(input, r.options || {}, LEARN);
           planning.set(key, job);
           const forget = () => planning.delete(key);
           job.then(forget, forget);
         }
         const res = await job;
         if (!mounted.current || id !== run.current) return;
-        noteStall(res.stalled);
         const next: LessonState = {
           ...EMPTY,
           phase: "ready",
@@ -323,7 +291,6 @@ export function useLesson(id: string | null | undefined) {
           topics: res.data.topics.map(() => ({ ...IDLE_TOPIC })),
           current: 0,
           offline: isOffline(),
-          // The time the roadmap that's shown took, not a failed on-device try before it
           seconds: ((res.ms ?? performance.now() - t0) / 1000).toFixed(1),
         };
         set(next);
@@ -341,7 +308,7 @@ export function useLesson(id: string | null | undefined) {
         update((p) => ({ ...p, phase: "error", error }));
       }
     },
-    [persist, pump, set, update, noteStall],
+    [persist, pump, set, update],
   );
 
   // Open what the link names: a saved course (?id=…), or on the bare page the one just asked for on Home
@@ -357,8 +324,6 @@ export function useLesson(id: string | null | undefined) {
       const c = r.course?.roadmap?.topics?.length ? r.course : r.lesson?.outline?.parts?.length ? lessonToCourse(r.lesson) : null;
       if (!c) return false;
       saved.current = r;
-      stalls.current = 0;
-      setStalledOut(false);
       set({
         ...EMPTY,
         phase: "ready",
@@ -478,7 +443,7 @@ export function useLesson(id: string | null | undefined) {
         return rest;
       };
       try {
-        const res = await rewriteLessonPart(tr.outline, i, part, how, saved.current.options || {}, preferNow());
+        const res = await rewriteLessonPart(tr.outline, i, part, how, saved.current.options || {}, LEARN);
         if (!mounted.current || id !== run.current) return;
         const old = live.current.topics[t]?.parts[i];
         if (!old) return;
@@ -498,23 +463,12 @@ export function useLesson(id: string | null | undefined) {
       } catch (e) {
         if (!mounted.current || id !== run.current) return;
         console.error(`[Scholia] topic ${t + 1} part ${i + 1} rewrite failed`, e);
-        const msg = isOffline() ? "You’re offline and the on-device model isn’t ready, so this has to wait for a connection." : friendly(e);
+        const msg = isOffline() ? "You’re offline. Learn writes in the cloud, so this has to wait for a connection." : friendly(e);
         update((p) => ({ ...p, rewriting: done(p), partErrors: { ...p.partErrors, [key]: msg } }));
       }
     },
-    [persist, setTopic, update, preferNow],
+    [persist, setTopic, update],
   );
 
-  // Why the course is written where it is, when that isn't the user's own pick
-  const hybrid = preferFor(saved.current) === "device" && !state.offline;
-  const topicCount = state.roadmap?.topics.length || 0;
-  const routeNote = !hybrid
-    ? ""
-    : topicCount > deviceCourseMax()
-      ? `This course has ${topicCount} topics, so Scholia writes it in the cloud. Gemini Nano writes short lessons on your device.`
-      : stalledOut
-        ? "Gemini Nano got stuck on this course, so Scholia writes the rest of it in the cloud."
-        : "";
-
-  return { ...state, routeNote, retry, answer, rewrite, goTo };
+  return { ...state, retry, answer, rewrite, goTo };
 }
