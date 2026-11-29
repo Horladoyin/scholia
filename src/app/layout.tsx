@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Roboto } from "next/font/google";
+import localFont from "next/font/local";
 import { AppShell } from "@/components/sites/scholia/shell/app-shell";
 import "./globals.css";
 
@@ -15,9 +15,21 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Scholia", statusBarStyle: "default" },
 };
 // Inter for titles and text
-const sans = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-app-sans", display: "swap" });
+// Font files ship with the app (@fontsource, OFL), so the build never needs to reach Google Fonts
+const sans = localFont({
+  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--font-app-sans",
+  display: "swap",
+});
 // Roboto Medium, only for the "Continue with Google" button (Google's sign-in branding asks for it)
-const googleFont = Roboto({ subsets: ["latin"], weight: "500", variable: "--font-google", display: "swap", preload: false });
+const googleFont = localFont({
+  src: "../../node_modules/@fontsource/roboto/files/roboto-latin-500-normal.woff2",
+  weight: "500",
+  variable: "--font-google",
+  display: "swap",
+  preload: false,
+});
 
 export const viewport: Viewport = {
   width: "device-width",
