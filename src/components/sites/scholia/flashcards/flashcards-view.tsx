@@ -267,7 +267,7 @@ export function FlashcardsView() {
           {/* Loading (while the deck is being made) */}
           {phase === "loading" && (
             <div>
-              <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{req ? `Making ${cards.length} flashcards ${where === "cloud" ? "in the cloud" : "on your device"}…` : "Opening from your library…"}</p>
+              <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{req ? `Making ${req.options?.count ? `${req.options.count} flashcards` : "your flashcards"} ${where === "cloud" ? "in the cloud" : "on your device"}…` : "Opening from your library…"}</p>
               <div className="fc-skel mb-6" style={{ height: "52px", borderRadius: "14px" }} />
               <div className="fc-skel" style={{ height: "clamp(220px, calc(100vh - 380px), 340px)", borderRadius: "16px" }} />
             </div>

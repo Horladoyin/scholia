@@ -342,7 +342,7 @@ export function QuizView() {
           {/* Loading (while the quiz is being made) */}
           {phase === "loading" && (
             <div>
-              <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{req ? `Writing ${all.length} questions ${where === "cloud" ? "in the cloud" : "on your device"}…` : "Opening from your library…"}</p>
+              <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{req ? `Writing ${req.options?.count ? `${req.options.count} questions` : "your questions"} ${where === "cloud" ? "in the cloud" : "on your device"}…` : "Opening from your library…"}</p>
               <div className="fc-skel mb-6" style={{ height: "52px", borderRadius: "14px" }} />
               <div className="fc-skel h-7 w-3/4 mb-5" />
               <div className="space-y-3">
