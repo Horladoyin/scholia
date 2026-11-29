@@ -16,11 +16,8 @@ const LANGS = ["Auto", "English", "Spanish", "Japanese", "French", "German", "Po
 const lang: ToolOption = { key: "language", label: "Language", values: LANGS, value: "Auto" };
 
 export const TOOLS: Record<ToolMode, { options: ToolOption[] }> = {
-  learn: {
+  guide: {
     options: [{ key: "level", label: "Level", values: ["All Levels", "Beginner", "Intermediate", "Advanced"], value: "All Levels" }, lang],
-  },
-  summary: {
-    options: [{ key: "length", label: "Length", values: ["Short", "Medium", "Detailed"], value: "Medium" }, { key: "format", label: "Format", values: ["Paragraph", "Bullet points"], value: "Bullet points" }, lang],
   },
   quiz: {
     options: [{ key: "count", label: "Questions", values: ["5", "10", "15", "20"], value: "10" }, { key: "difficulty", label: "Difficulty", values: ["Easy", "Medium", "Hard"], value: "Medium" }, lang],
@@ -34,15 +31,13 @@ export const TOOLS: Record<ToolMode, { options: ToolOption[] }> = {
 export const ACCEPT = ".pdf,.docx,.txt,.md,application/pdf,text/plain,text/markdown,image/png,image/jpeg,image/webp";
 
 export const PLACEHOLDERS: Record<ToolMode, string> = {
-  learn: "Ask anything you want to learn, step by step…",
-  summary: "Paste the text you want summarized…",
+  guide: "Name a topic, or paste your notes, for a one-page study guide…",
   quiz: "Paste your notes to make a quiz…",
   flashcards: "Paste your notes to turn into flashcards…",
 };
 
 export const TITLES: Record<ToolMode, string> = {
-  learn: "What do you want to learn today?",
-  summary: "What should I summarize for you?",
+  guide: "What are you studying today?",
   quiz: "What do you want to be quizzed on?",
   flashcards: "What do you want to memorize?",
 };
@@ -134,12 +129,8 @@ export const EXAMPLE_ICONS: Record<string, ReactNode> = {
 };
 
 export const EXAMPLES: Record<ToolMode, Example[]> = {
-  learn: [
-    { icon: "leaf", title: "Photosynthesis", text: "Explain photosynthesis step by step, like I'm in high school. Start with what goes in and what comes out." },
-    { icon: "sigma", title: "Quadratic equations", text: "Walk me through solving x² − 5x + 6 = 0 step by step, and tell me why each step works." },
-    { icon: "globe", title: "How the internet works", text: "How does a web page get from a server to my browser? Break it down into simple steps." },
-  ],
-  summary: [
+  guide: [
+    { icon: "atom", title: "Types of friction", text: "Types of friction (physics)" },
     {
       icon: "scroll",
       title: "History lecture notes",
@@ -149,11 +140,6 @@ export const EXAMPLES: Record<ToolMode, Example[]> = {
       icon: "flask",
       title: "Biology textbook page",
       text: "Cellular respiration is how cells turn glucose into usable energy (ATP). It happens in three stages. Glycolysis takes place in the cytoplasm and splits glucose into two pyruvate molecules, making a small amount of ATP. The Krebs cycle runs in the mitochondria and releases carbon dioxide while loading electron carriers (NADH and FADH2). The electron transport chain, on the inner mitochondrial membrane, uses those carriers to pump protons and produce most of the ATP, with oxygen as the final electron acceptor that forms water.",
-    },
-    {
-      icon: "news",
-      title: "News article",
-      text: "Cities around the world are planting more trees to fight extreme heat. Studies show that streets with dense tree cover can be several degrees cooler in summer than nearby streets without shade. Trees also absorb rainwater, which reduces flooding, and improve air quality. Critics point out that new trees take years to grow and need water and care, so planners are pairing tree planting with lighter-coloured roofs and pavements that reflect sunlight.",
     },
   ],
   quiz: [

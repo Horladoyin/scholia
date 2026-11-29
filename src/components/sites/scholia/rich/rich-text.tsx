@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import katex from "katex";
-import { toDiagram, toTable } from "@/lib/ai/lesson";
+import { toDiagram, toTable } from "@/lib/ai/rich-blocks";
 import { DiagramFigure } from "@/components/sites/scholia/learn/diagram";
 import { restoreTexControls } from "@/lib/tex-escape";
 
@@ -11,7 +11,7 @@ import { restoreTexControls } from "@/lib/tex-escape";
  *   inline   **bold**, `code`, $maths$, \(maths\)
  *   blocks   $$maths$$, ```lang code```, ```table rows```, ```sketch shapes```, ```graph y = …```, "| a | b |" tables
  * Maths is typeset by KaTeX (MIT, runs on the device, works offline). Drawings go through the same
- * validators as Learn's diagrams, so nothing the model writes is run as code or inserted as markup.
+ * validators everywhere, so nothing the model writes is run as code or inserted as markup.
  */
 
 // ---------- maths ----------
@@ -222,7 +222,7 @@ export function Inline({ text }: { text: string }): ReactNode {
 
 // ---------- blocks ----------
 
-/** Code with a copy button (shared with Learn) */
+/** Code with a copy button */
 export function CodeBlock({ code, language }: { code: string; language?: string }) {
   const [copied, setCopied] = useState(false);
   const copy = () => {
@@ -249,7 +249,7 @@ export function CodeBlock({ code, language }: { code: string; language?: string 
   );
 }
 
-/** A table (shared with Learn). Cells can hold bold, code and maths. */
+/** A table (also the study guide's). Cells can hold bold, code and maths. */
 export function TableBlock({ title, head, rows }: { title: string; head: string[]; rows: string[][] }) {
   return (
     <figure className="ln-table">

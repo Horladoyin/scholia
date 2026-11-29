@@ -5,8 +5,7 @@ import type { PageKey, ToolMode } from "@/types";
 export const PATHS: Record<PageKey, string> = {
   home: "/",
   library: "/library/",
-  learn: "/learn/",
-  summary: "/summary/",
+  guide: "/guide/",
   quiz: "/quiz/",
   flashcards: "/flashcards/",
   settings: "/settings/",
@@ -22,13 +21,12 @@ export function pageFromPath(pathname: string | null): PageKey {
   return (KEYS as string[]).includes(seg) ? (seg as PageKey) : "home";
 }
 
-/** A saved lesson, summary, quiz or deck has its own link: /quiz/?id=… (reload, back and bookmarks open the same one) */
+/** A saved study guide, quiz or deck has its own link: /quiz/?id=… (reload, back and bookmarks open the same one) */
 export const itemPath = (tool: ToolMode, id: string) => `${PATHS[tool]}?id=${encodeURIComponent(id)}`;
 
 export const homeWithMode = (mode: ToolMode) => `/?mode=${encodeURIComponent(mode)}`;
 
-export const TOOL_PAGES: ToolMode[] = ["learn", "summary", "quiz", "flashcards"];
+export const TOOL_PAGES: ToolMode[] = ["guide", "quiz", "flashcards"];
 
 /** Hands a request from one page to the next (e.g. home -> /quiz) through sessionStorage */
 export const requestKey = (tool: ToolMode) => `scholia.${tool}.request`;
-export const LEARN_PREFILL_KEY = "scholia.learn.prefill";

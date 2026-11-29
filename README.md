@@ -1,6 +1,6 @@
 # Scholia
 
-**Study with AI that runs on your own computer.** Type a topic or paste your notes, and Scholia writes you a lesson, a summary, a quiz or a set of flashcards. Gemini Nano does the work inside Chrome when it can, and Gemini in the cloud steps in when it can't, through Firebase AI Logic hybrid inference.
+**Study with AI that runs on your own computer.** Type a topic or paste your notes, and Scholia writes you a one-page study guide, a quiz or a set of flashcards. Gemini Nano does the work inside Chrome when it can, and Gemini in the cloud steps in when it can't, through Firebase AI Logic hybrid inference.
 
 - **Live app:** https://scholia-study-de33c.web.app
 - **Demo video:** _YouTube link_
@@ -10,18 +10,17 @@
 
 Students revise in places with patchy internet, on notes they would rather keep to themselves, and often without money for a paid AI plan. Most AI study tools need all three: a connection, a copy of your notes on someone's server and a subscription.
 
-Scholia turns that around. When Chrome's built-in model is ready, a lesson, quiz or deck is written on the student's own machine: it costs nothing per request, works offline and the notes never go to an AI service. When the device can't do it (an older laptop, another browser, a language Gemini Nano doesn't write yet), the same request quietly runs in the cloud instead, and the app says so. The student always gets an answer and always knows where it came from.
+Scholia turns that around. When Chrome's built-in model is ready, a study guide, quiz or deck is written on the student's own machine: it costs nothing per request, works offline and the notes never go to an AI service. When the device can't do it (an older laptop, another browser, a language Gemini Nano doesn't write yet), the same request quietly runs in the cloud instead, and the app says so. The student always gets an answer and always knows where it came from.
 
 ## What it does
 
 | Tool | What you get |
 |---|---|
-| **Learn** | A course page, not a chat, written in the cloud: a roadmap of topics, each written as a short lesson when you open it. Parts explain key terms first, then how and why, with worked steps, tables, code, a diagram (flowcharts, graphs, molecules) and a check question. |
-| **Summary** | Short, medium or detailed, as paragraphs or bullet points. |
+| **Study guide** | One page on a topic or from your notes, laid out like a good revision sheet: the core concept, a table of the main types or stages, the key formulas with what each variable means, and exam takeaways. Hand it on to a quiz or flashcards in one click. |
 | **Quiz** | 5 to 20 questions at three difficulty levels, marked as you go. |
 | **Flashcards** | 10 to 30 cards to flip, shuffle and study. |
 | **Library** | Everything you made, saved in the browser and synced to your account, so it opens offline and on your other devices. Every item has its own link. |
-| **Study chat** | Ask follow-up questions about any lesson, summary, quiz or deck. |
+| **Study chat** | Ask follow-up questions about any study guide, quiz or deck. |
 
 **Attach your own material** to any tool: PDF, Word (.docx), TXT, Markdown or an image. Each file is turned into text as soon as it's attached. PDFs (with pdf.js) and Word files are read in the browser, offline. Images are read by the AI, by Gemini Nano on the device when it can, and the cloud otherwise. A scanned PDF goes to Gemini in the cloud, since Gemini Nano doesn't take PDFs. ([`src/lib/read-file.ts`](src/lib/read-file.ts))
 
@@ -29,25 +28,24 @@ Also: maths typeset with KaTeX, read-aloud with a Gemini TTS voice, light and da
 
 ## How it uses Firebase AI Logic
 
-All four tools and the study chat go through one module, [`src/lib/ai/hybrid.ts`](src/lib/ai/hybrid.ts). It imports `firebase/ai`, creates the model with `getGenerativeModel(ai, { mode, onDeviceParams, inCloudParams })` and calls it at runtime with `generateContentStream` / `generateContent`. Each answer reports `inferenceSource`, which the app shows as "On-device" or "Cloud".
+All three tools and the study chat go through one module, [`src/lib/ai/hybrid.ts`](src/lib/ai/hybrid.ts). It imports `firebase/ai`, creates the model with `getGenerativeModel(ai, { mode, onDeviceParams, inCloudParams })` and calls it at runtime with `generateContentStream` / `generateContent`. Each answer reports `inferenceSource`, which the app shows as "On-device" or "Cloud".
 
 | Where it runs | Inference mode | When |
 |---|---|---|
 | **Hybrid** (default) | `PREFER_ON_DEVICE` | Gemini Nano writes it; the cloud takes over if the device can't |
 | **Cloud** | `PREFER_IN_CLOUD` | The student picks Cloud, or a long question in the study chat |
-| **Cloud only** | `ONLY_IN_CLOUD` | Learn's courses, long documents, and the cloud writing what Gemini Nano couldn't. If the cloud fails, Scholia's own guarded fallback runs on the device, never the SDK's unguarded one. Learn has no fallback: a course waits for the connection |
+| **Cloud only** | `ONLY_IN_CLOUD` | Long documents, and the cloud writing what Gemini Nano couldn't. If the cloud fails, Scholia's own guarded fallback runs on the device, never the SDK's unguarded one |
 | **On-device only** | `ONLY_ON_DEVICE` | The "On-device only" setting: nothing is ever sent to the cloud |
 
 The student chooses per request with the AI pill in the composer, and the sidebar shows live status for the on-device model, the cloud and the internet connection.
 
-Structured output keeps the results reliable on both models. Quizzes, decks, summaries and lessons are requested as JSON with a schema ([`src/lib/ai/study.ts`](src/lib/ai/study.ts), [`src/lib/ai/lesson.ts`](src/lib/ai/lesson.ts)), and every answer is checked before it is shown. Lesson diagrams are written as Mermaid, JSXGraph or SMILES code, drawn off screen at phone and desktop widths, and redrawn once if a check finds a fault.
+Structured output keeps the results reliable on both models. Study guides, quizzes and decks are requested as JSON with a schema ([`src/lib/ai/study.ts`](src/lib/ai/study.ts)), and every answer is checked piece by piece before it is shown: a table row with the wrong number of cells, a formula that isn't one or a cut-off sentence is dropped, and loosely written LaTeX (`C_6H_12O_6`, `->`) is repaired.
 
 **Short work on the device, long work in the cloud.** Scholia measures the request before choosing where it runs:
 - **A long document** (more than about 6,000 characters, set in Remote Config) is read in full in the cloud, because Gemini Nano's context window is small. The AI pill says so before you send. Offline, or with "On-device only", Gemini Nano reads the start of the document, and the pill says that too.
-- **Learn runs in the cloud.** A course means dozens of long, structured answers: a plan, then 2 to 4 parts per topic, each with blocks, a diagram and a check question. We tested it on Gemini Nano on a mid-range GPU (GTX 1650, Chrome's low-tier Nano build). Short parts took 15 to 50 seconds. Plans came out thin (one 5-part lesson, or 12 overlapping topics). Some check questions had several right answers, and most of Nano's diagram code didn't draw. In the cloud, the same course is planned in 2 to 3 seconds and each part takes a few seconds. So Learn is the app's cloud tool. The chat beside each lesson stays hybrid, and saved courses open offline.
 - **The study chat:** a long question goes to the cloud.
 
-**One feature, two prompts.** Summary, Quiz and Flashcards send Gemini Nano a shorter prompt than the cloud. Nano gets inline formatting only and the part of the material it can take; the cloud gets the full rules and the whole document. The SDK takes a system prompt per side (`onDeviceParams.createOptions.initialPrompts` and `inCloudParams.systemInstruction`), and `generateJson` picks the request text and schema per side too.
+**One feature, two prompts.** Study guide, Quiz and Flashcards send Gemini Nano a shorter prompt than the cloud. Nano gets inline formatting only and the part of the material it can take; the cloud gets the full rules and the whole document. The SDK takes a system prompt per side (`onDeviceParams.createOptions.initialPrompts` and `inCloudParams.systemInstruction`), and `generateJson` picks the request text and schema per side too.
 
 **A guard on Gemini Nano.** In testing on a mid-range GPU, Nano sometimes got stuck while held to a JSON schema. It kept writing blank space or the same words until Chrome cut it off, after about five minutes. The SDK doesn't pass a request's abort signal on to Chrome, so Scholia gives Chrome one through the prompt options and watches the answer as it streams. If Nano gets stuck, stops making progress or runs past a time limit, Scholia stops it and the cloud writes that step, usually in a few seconds. With "On-device only", Scholia tries once more on the device instead. The time limit is in Remote Config.
 
@@ -58,7 +56,7 @@ Structured output keeps the results reliable on both models. Quizzes, decks, sum
 | **App Check** (reCAPTCHA Enterprise) | Protects the AI quota; limited-use tokens on AI calls | [`src/lib/firebase.ts`](src/lib/firebase.ts) |
 | **Authentication** | A guest account on first visit, upgraded to Google sign-in without losing the library | [`src/lib/auth.ts`](src/lib/auth.ts), [`src/lib/api/firebase.ts`](src/lib/api/firebase.ts) |
 | **Cloud Firestore** | Syncs the library per user, with the offline cache on | [`src/lib/library-sync.ts`](src/lib/library-sync.ts), [`firestore.rules`](firestore.rules) |
-| **Remote Config** | Cloud model, lesson length, course size, the long-document limit, Gemini Nano's time limit and the TTS model, all changed without a redeploy | [`src/lib/remote-config.ts`](src/lib/remote-config.ts), [`remoteconfig.template.json`](remoteconfig.template.json) |
+| **Remote Config** | Cloud model, the long-document limit, Gemini Nano's time limit and the TTS model, all changed without a redeploy | [`src/lib/remote-config.ts`](src/lib/remote-config.ts), [`remoteconfig.template.json`](remoteconfig.template.json) |
 
 ## Try it (for judges)
 
@@ -68,7 +66,7 @@ Structured output keeps the results reliable on both models. Quizzes, decks, sum
 
 **To see on-device inference**, use Chrome 148 or later on Windows, macOS, Linux or a Chromebook Plus, with 22 GB of free disk space and either a GPU with more than 4 GB of memory or 16 GB of RAM and 4 CPU cores. **Settings › AI & inference** has a checklist that checks this computer, links to the two Chrome flags to turn on, and downloads the model. Without it, everything still works through the cloud.
 
-To try offline: once the model is downloaded, turn off Wi-Fi and make a quiz. The sidebar shows Internet as Offline and the quiz is still written.
+To try offline: once the model is downloaded, turn off Wi-Fi and make a study guide. The sidebar shows Internet as Offline and the guide is still written. When a guide was written on the device and you're online, **Write it in the cloud** writes it again with Gemini in the cloud, so you can compare the two.
 
 ## Run it yourself
 
@@ -129,14 +127,14 @@ npx -y firebase-tools@latest deploy --only auth,firestore,remoteconfig,hosting
 
 ```
 src/
-  app/                   one route per page: home, learn, summary, quiz, flashcards, library, settings, help, privacy
+  app/                   one route per page: home, guide, quiz, flashcards, library, settings, help, privacy
   components/sites/scholia/
                          the app's components: one folder per page, plus shell/, study-chat/, result/, rich/
-  hooks/                 settings, theme, auth, AI status, read aloud, study requests, Learn courses
+  hooks/                 settings, theme, auth, AI status, read aloud, study requests
   lib/
     ai/hybrid.ts         Firebase AI Logic hybrid inference (every AI call goes through here)
-    ai/study.ts          summary, quiz and flashcard generators: JSON schemas and checks
-    ai/lesson.ts         Learn: roadmap, lesson plans, parts and diagrams
+    ai/study.ts          study guide, quiz and flashcard generators: JSON schemas and checks
+    ai/rich-blocks.ts    checks for the diagrams and tables the AI writes inside text
     ai/tts.ts            read aloud with Gemini TTS
     firebase.ts          the Firebase app and App Check
     auth.ts, firestore.ts, library.ts, library-sync.ts, remote-config.ts
@@ -152,6 +150,7 @@ When Gemini Nano writes something, the notes stay in the browser. A cloud reques
 
 ## Known limitations
 
+- **Gemini Nano can get facts wrong.** We tested study guides on Gemini Nano on a mid-range GPU (GTX 1650, Chrome's low-tier Nano build). From a topic name alone, it kept the layout but made mistakes: it invented friction types, called static friction "near zero" and wrote "12 light energy" in the photosynthesis equation. Given the student's notes, it mostly kept to them, but still flipped a fact now and then (in one guide, photosynthesis "produces carbon dioxide"). Guides took 12 to 134 seconds on the device, against about 4 seconds in the cloud. So a guide written on the device says so, asks the student to check anything surprising against their notes, and offers **Write it in the cloud** for a second opinion. This is a limit of today's small on-device model, not of the hybrid design: the same request in the cloud is accurate, and the device version is what keeps the app working offline and private.
 - Old Word files (.doc) aren't read: save them as .docx. A PDF is read up to 60 pages.
 - A scanned PDF (pictures of pages, no text layer) is read by Gemini in the cloud, so it can't be used with On-device only.
 - Read-aloud uses a cloud voice, so it is hidden offline and when On-device only is on.

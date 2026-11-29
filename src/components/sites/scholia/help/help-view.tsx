@@ -20,7 +20,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 }
 
 const QUICK_START: [string, string][] = [
-  ["Pick a tool", "Learn, Summary, Quiz or Flashcards, from the tabs on the home page."],
+  ["Pick a tool", "Study guide, Quiz or Flashcards, from the tabs on the home page."],
   ["Add your question or notes", "Pick Text, Document or Image, then type, paste, drop a file or use your voice."],
   ["Study, even offline", "Your work runs on your device and is saved to your Library."],
 ];
@@ -147,8 +147,8 @@ export function HelpView() {
               <Link href="/settings/#ai" className="h-10 px-4 inline-flex items-center rounded-lg bg-white text-brand-primary text-sm font-semibold hover:bg-gray-100 transition-colors">
                 Check AI status
               </Link>
-              <Link href="/?mode=learn" className="h-10 px-4 inline-flex items-center rounded-lg border border-white/40 text-white text-sm font-semibold hover:bg-white/10 transition-colors">
-                Start a lesson
+              <Link href="/?mode=guide" className="h-10 px-4 inline-flex items-center rounded-lg border border-white/40 text-white text-sm font-semibold hover:bg-white/10 transition-colors">
+                Make a study guide
               </Link>
             </div>
           </div>

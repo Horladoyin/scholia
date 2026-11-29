@@ -11,7 +11,7 @@ const SETTINGS_KEY = "scholia.settings";
 const DEFAULT_SETTINGS: Settings = {
   language: "en",
   reduceMotion: false,
-  defaultTool: "learn",
+  defaultTool: "guide",
   showExamples: true,
   showRunBadge: true,
   keepOffline: true,

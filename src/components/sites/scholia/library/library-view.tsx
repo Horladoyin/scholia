@@ -240,7 +240,7 @@ export function LibraryView() {
               <LibraryIcon className="mb-4 h-12 w-12 text-gray-400 dark:text-gray-500" strokeWidth="1.5" aria-hidden={undefined} />
               <h3 className="mb-2 text-lg font-semibold text-brand-dark dark:text-white">{items.length ? "Nothing found" : "Your library is empty"}</h3>
               <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-                {items.length ? "Try another search or filter." : "Every lesson, summary, quiz and flashcard deck Scholia makes for you is saved here, on this device."}
+                {items.length ? "Try another search or filter." : "Every study guide, quiz and flashcard deck Scholia makes for you is saved here, on this device."}
               </p>
               <Link href="/" className="inline-flex items-center justify-center gap-2 bg-brand-primary text-white px-4 py-2.5 rounded-md text-sm font-medium hover:bg-indigo-700 transition-colors">
                 Start studying

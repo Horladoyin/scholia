@@ -13,7 +13,7 @@ import { ArrowUpIcon, ChatIcon, ChipIcon, CloudIcon, DockIcon, FileIcon, ImageIc
 import { contextText } from "./chat-context";
 
 /**
- * "Ask" chat for follow-up questions about the page you're on (Learn, Summary, Quiz results).
+ * "Ask" chat for follow-up questions about the page you're on (a study guide, quiz results, a deck).
  * Answers come from Firebase AI Logic hybrid inference (src/lib/ai/hybrid.ts):
  *  - on-device first (Gemini Nano in Chrome), the cloud when the device can't;
  *  - very long questions prefer the cloud; "On-device only" never leaves the device;

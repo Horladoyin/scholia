@@ -9,10 +9,9 @@
 
 @import "../styles/pages/home.css";
 @import "../styles/pages/library.css";
-@import "../styles/pages/summary.css";
+@import "../styles/pages/guide.css";
 @import "../styles/pages/quiz.css";
 @import "../styles/pages/flashcards.css";
-@import "../styles/pages/learn.css";
 @import "../styles/pages/settings.css";
 @import "../styles/pages/help.css";
 

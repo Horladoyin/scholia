@@ -15,7 +15,7 @@ import { Rich } from "@/components/sites/scholia/rich/rich-text";
 
 type Status = "know" | "learning" | null;
 type View = "study" | "done";
-const SRC: Record<string, string> = { text: "From text", document: "From a document", image: "From an image", quiz: "From your quiz", learn: "From your lesson", lesson: "From your lesson", summary: "From your summary" };
+const SRC: Record<string, string> = { text: "From text", document: "From a document", image: "From an image", quiz: "From your quiz", guide: "From your study guide", summary: "From your summary" };
 const STATUS_NAME = { know: "known", learning: "still learning" };
 
 // The cards the AI made for this request, or ones handed over ready-made (e.g. from a quiz)

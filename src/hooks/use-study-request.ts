@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { SavedCourse, SavedLesson, SummaryData, ToolMode, Where } from "@/types";
+import type { GuideData, ToolMode, Where } from "@/types";
 import { readJson, remove, writeJson } from "@/lib/storage";
 import { itemPath, requestKey } from "@/lib/routes";
 import { hybridConfigured, type Preference } from "@/lib/ai/hybrid";
@@ -28,12 +28,8 @@ export interface StudyRequest {
   questions?: [string, string[], number, string][];
   tags?: string[];
   cards?: [string, string][];
-  /** A lesson saved before Learn became a course (opened as a course of one topic) */
-  lesson?: SavedLesson;
-  /** The course written for this request (Learn): the roadmap, then each topic's lesson when its turn comes */
-  course?: SavedCourse;
-  /** A summary written by the AI for this request */
-  summary?: SummaryData;
+  /** The study guide written by the AI for this request */
+  guide?: GuideData;
   /** Why generation failed (the page shows this instead of a result) */
   error?: string;
   /** This result's entry in the library, for saving progress */
@@ -166,7 +162,7 @@ ${JSON.stringify(r.options || {})}`;
               const done: StudyRequest = { ...r, ...g.patch, fresh: false, route: g.where, reason: reasonFor(r, g), seconds: secs(), error: undefined };
               return { ...done, libraryId: saveToLibrary(tool, done, g.where) || undefined };
             })
-          : // Nothing for the AI to write (handed over ready-made, e.g. a lesson's key terms): saved as it is
+          : // Nothing for the AI to write (handed over ready-made, e.g. a quiz's questions as cards): saved as it is
             Promise.resolve<StudyRequest>(
               hybridConfigured || r.questions?.length || r.cards?.length
                 ? (() => {

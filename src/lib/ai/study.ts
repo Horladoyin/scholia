@@ -1,9 +1,9 @@
 import type { Generator } from "@/hooks/use-study-request";
-import type { QuizQuestion, SummaryData, Where } from "@/types";
+import type { GuideData, QuizQuestion, Where } from "@/types";
 import { CLOUD_MAX_CHARS, deviceMaxChars, generateJson, type JsonSchema, type Preference } from "@/lib/ai/hybrid";
 
 /**
- * Study content from Firebase AI Logic: a lesson, a summary, a quiz or a flashcard deck.
+ * Study content from Firebase AI Logic: a study guide, a quiz or a flashcard deck.
  * Each tool has a JSON schema (sent to Gemini Nano and to the cloud model) and a check that turns
  * the answer into the shapes the pages already render. Anything malformed is dropped, not shown.
  */
@@ -79,11 +79,6 @@ export function choiceQuestion(v: unknown, maxOptions = 4): QuizQuestion | null 
   }
   return [q, options, options.indexOf(correct), wholeSentences(clean(v.why))];
 }
-const terms = (max: number) => ({
-  type: "array",
-  maxItems: max,
-  items: { type: "object", properties: { term: str, meaning: str }, required: ["term", "meaning"] },
-});
 
 const SYSTEM =
   "You are Scholia, a patient study tutor. Write accurate, clear content for students. Use plain language, short sentences and concrete examples. Never invent facts; if the material is thin, stay general. Reply only with JSON that matches the schema.";
@@ -101,12 +96,6 @@ export const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 
 export const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 const toQuestion = (v: unknown) => choiceQuestion(v);
-
-function toTerms(v: unknown): [string, string][] {
-  return arr(v)
-    .map((t): [string, string] => (isObj(t) ? [clean(t.term), clean(t.meaning)] : ["", ""]))
-    .filter(([a, b]) => a && b);
-}
 
 const F = "```";
 /**
@@ -143,59 +132,130 @@ async function run<T>(prompt: { device: string; cloud: string }, schema: JsonSch
   return { data: check(res.data), where: res.where, fellBack: res.fellBack, ms: res.ms, stalled: res.stalled };
 }
 
-// ---------- Summary ----------
+// ---------- Study guide ----------
 
-const SUMMARY_SCHEMA: JsonSchema = {
-  id: "summary-v2",
+/**
+ * A one-page study guide, laid out like a good revision sheet: the core concept, one table of the main types or
+ * stages, the key formulas with what each variable means, and exam takeaways.
+ */
+const GUIDE_SCHEMA: JsonSchema = {
+  id: "guide-v2",
   schema: {
     type: "object",
     properties: {
       title: str,
       topic: str,
-      tldr: str,
-      points: {
-        type: "array",
-        minItems: 3,
-        maxItems: 14,
-        items: { type: "object", properties: { level: { type: "integer", minimum: 1, maximum: 3 }, text: str }, required: ["level", "text"] },
+      concept: str,
+      table: {
+        type: "object",
+        properties: { title: str, head: strings(2, 5), rows: { type: "array", minItems: 2, maxItems: 6, items: strings(2, 5) } },
+        required: ["title", "head", "rows"],
       },
-      terms: terms(8),
-      quiz: { type: "array", maxItems: 3, items: question },
+      formulas: { type: "array", maxItems: 4, items: { type: "object", properties: { name: str, latex: str }, required: ["name", "latex"] } },
+      variables: { type: "array", maxItems: 6, items: { type: "object", properties: { symbol: str, meaning: str }, required: ["symbol", "meaning"] } },
+      takeaways: { type: "array", minItems: 3, maxItems: 6, items: { type: "object", properties: { label: str, text: str }, required: ["label", "text"] } },
     },
-    required: ["title", "topic", "tldr", "points", "terms", "quiz"],
+    required: ["title", "topic", "concept", "table", "formulas", "variables", "takeaways"],
   },
 };
 
-function generateSummary(input: string, o: Options, prefer: Preference) {
-  const prompt = `Summarize this material for a student. ${language(o)}
-- title: a short title for the material
-- topic: what it's about, in 2–5 lowercase words (e.g. "the french revolution")
-- tldr: the whole thing in one sentence
-- points: 8–12 key points in reading order, each one sentence. Mark **key words** in bold. level 1 = must know (about a third), 2 = important detail, 3 = extra detail
-- terms: up to 6 key terms with one-line meanings
-- quiz: 3 multiple-choice questions to check understanding. For each: why = one sentence explaining the right answer, correct = the right answer, wrong = 3 plausible wrong answers in the same style and length. Exactly one answer is right: every wrong answer is clearly false (never another true fact, use, example or function of the same thing).
-Only use what the material says.
-${richRules("A point")}
+const LEVELS: Record<string, string> = {
+  Beginner: "Write for a beginner: everyday words, no assumed background.",
+  Intermediate: "Write for a high-school student.",
+  Advanced: "Write for a university student: precise terms are fine.",
+};
 
-Material:
+/** Notes or a document (use only what it says) vs. a topic or question (write what's well established) */
+const isNotes = (input: string) => input.length > 400 || input.split(/\n/).filter((l) => l.trim()).length > 4;
+
+/**
+ * The cloud prompt. Gemini Nano gets a shorter one (deviceGuidePrompt): the same fields in fewer words,
+ * since every rule it reads costs time on the device.
+ */
+function cloudGuidePrompt(input: string, o: Options) {
+  const notes = isNotes(input);
+  return `Write a one-page study guide ${notes ? "from these notes" : "on this topic"}: the key definitions and takeaways a student needs for an exam. ${language(o)} ${LEVELS[o.level] || ""}
+${notes ? "Use only the facts in the notes. Never add a fact, term, number or formula that isn't in them, and never change one: an input stays an input, a cause stays a cause." : "Use only well-established textbook facts. Leave out anything you are not sure of."}
+- title: "<Subject> Study Guide: <topic>" (e.g. "Physics Study Guide: Types of Friction")
+- topic: the topic in 2–5 lowercase words
+- concept: the core concept in 2–3 sentences: what it is, how it acts and why it matters. Mark **key words** in bold.
+- table: the main types, stages or parts side by side. title: a heading for it (e.g. "The 4 Types of Friction"). head: 3–5 column names; the first names the rows (e.g. "Type", "State of object", "Key mechanism", "Relative strength", "Real-world examples"). rows: one per type, stage or part (all of them, up to 6), with exactly as many cells as head, a few words per cell, the name first with its symbol in $…$ if it has one
+- formulas: ${notes ? "only formulas in the notes, copied exactly" : "the key formulas, if the topic has any"}. name: what it gives (e.g. "Maximum static friction"); latex: the formula in LaTeX without $ signs (e.g. "f_{s,\\max} = \\mu_s N", "6CO_2 + 6H_2O \\rightarrow C_6H_{12}O_6 + 6O_2"). An empty list when there are none
+- variables: what each symbol in the formulas stands for, with its unit when it has one. symbol: LaTeX without $ signs; meaning: one line. An empty list when there are no formulas
+- takeaways: 4–6 essential exam takeaways. label: 1–4 words (e.g. "Strength hierarchy", "Surface area myth"); text: one or two sentences: a ranking, why something happens, a common misconception, or how to increase or reduce something. Maths in $…$
+Check every sentence against ${notes ? "the notes" : "what you know for certain"} before you write it.
+
+${notes ? "Notes" : "Topic"}:
 ${material(input, CLOUD_MAX_CHARS)}`;
-  return run(forDevice(prompt, richRules("A point"), input), SUMMARY_SCHEMA, prefer, (raw): SummaryData => {
-    if (!isObj(raw)) throw empty("summary");
-    const points = arr(raw.points)
-      .map((p): [number, string] => (isObj(p) ? [Math.min(3, Math.max(1, Math.round(Number(p.level)) || 2)), clean(p.text)] : [0, ""]))
-      .filter(([l, t]) => l && t);
-    if (!points.length) throw empty("summary");
-    // Short shows level 1 only, so make sure there is at least one
-    if (!points.some(([l]) => l === 1)) points[0][0] = 1;
-    return {
-      title: clean(raw.title) || "Your summary",
-      topic: clean(raw.topic) || "this topic",
-      tldr: clean(raw.tldr),
-      points,
-      terms: toTerms(raw.terms),
-      quiz: arr(raw.quiz).map(toQuestion).filter((q): q is QuizQuestion => !!q),
-    };
-  });
+}
+
+function deviceGuidePrompt(input: string, o: Options) {
+  const notes = isNotes(input);
+  return `Make a one-page study guide ${notes ? "from these notes" : "on this topic"}. ${language(o)}
+${notes ? "Only use facts from the notes, unchanged." : "Only use facts you are sure of."}
+- title: "<Subject> Study Guide: <topic>"
+- topic: 2–5 words
+- concept: 2–3 sentences
+- table: title; head: 3–5 columns; rows: each type or stage, short cells
+- formulas: ${notes ? "only those in the notes" : "only if the topic has formulas"}; name, and latex like "f_k = \\mu_k N". Else []
+- variables: each symbol in the formulas and what it means. Else []
+- takeaways: 4–6; label 1–4 words, text one sentence
+Maths in $…$.
+
+${notes ? "Notes" : "Topic"}:
+${material(input, deviceMaxChars())}`;
+}
+
+/** LaTeX a small model writes loosely: "C_6H_12O_6" (only the 1 subscripted), "->", "$" around it */
+export function fixTex(t: string): string {
+  return t
+    .trim()
+    .replace(/^\$+|\$+$/g, "")
+    .replace(/([_^])(\d{2,})/g, "$1{$2}")
+    .replace(/<->|<=>/g, "\\rightleftharpoons ")
+    .replace(/-+>/g, "\\rightarrow ")
+    .trim();
+}
+
+const label = (s: string) => s.replace(/\*\*/g, "").replace(/[:.\s]+$/, "").trim();
+
+/** The model's guide, checked piece by piece: broken parts are dropped, never shown */
+export function toGuide(raw: unknown): GuideData {
+  if (!isObj(raw)) throw empty("study guide");
+  const t = isObj(raw.table) ? raw.table : {};
+  const head = arr(t.head).map(clean).filter(Boolean).slice(0, 5);
+  const rows = arr(t.rows)
+    .map((r) => arr(r).map(clean))
+    // A row has a name and as many cells as the head: a short one is padded, a row of blanks is dropped
+    .map((r) => (r.length < head.length ? [...r, ...Array(head.length - r.length).fill("")] : r.slice(0, head.length)))
+    .filter((r) => r[0] && r.slice(1).some(Boolean));
+  const seen = new Set<string>();
+  const takeaways = arr(raw.takeaways)
+    .map((x): [string, string] => (isObj(x) ? [label(clean(x.label)), wholeSentences(clean(x.text))] : ["", ""]))
+    .filter(([, text]) => text && !seen.has(text.toLowerCase()) && !!seen.add(text.toLowerCase()));
+  const formulas = arr(raw.formulas)
+    .map((f): [string, string] => (isObj(f) ? [label(clean(f.name)), fixTex(clean(f.latex))] : ["", ""]))
+    .filter(([, tex]) => tex && /[=\\^_]|rightarrow/.test(tex));
+  const variables = formulas.length
+    ? arr(raw.variables)
+        .map((v): [string, string] => (isObj(v) ? [fixTex(clean(v.symbol)), clean(v.meaning)] : ["", ""]))
+        .filter(([sym, m]) => sym && m && sym.length <= 24)
+    : [];
+  const guide: GuideData = {
+    title: clean(raw.title) || "Your study guide",
+    topic: clean(raw.topic) || "this topic",
+    concept: wholeSentences(clean(raw.concept)),
+    table: head.length >= 2 && rows.length >= 2 ? { title: clean(t.title), head, rows: rows.slice(0, 6) } : null,
+    formulas: formulas.slice(0, 4),
+    variables: variables.slice(0, 6),
+    takeaways: takeaways.slice(0, 6),
+  };
+  if (!guide.concept && !guide.takeaways.length && !guide.table) throw empty("study guide");
+  return guide;
+}
+
+function generateGuide(input: string, o: Options, prefer: Preference) {
+  return run({ device: deviceGuidePrompt(input, o), cloud: cloudGuidePrompt(input, o) }, GUIDE_SCHEMA, prefer, toGuide);
 }
 
 // ---------- Quiz ----------
@@ -311,8 +371,8 @@ ${material(input, CLOUD_MAX_CHARS)}`;
 
 const input = (r: { prompt?: string }) => (r.prompt || "").trim();
 
-export const summaryGenerator: Generator = (r, prefer) =>
-  input(r) ? generateSummary(input(r), r.options || {}, prefer).then((g) => ({ patch: { summary: g.data }, where: g.where, fellBack: g.fellBack })) : null;
+export const guideGenerator: Generator = (r, prefer) =>
+  input(r) ? generateGuide(input(r), r.options || {}, prefer).then((g) => ({ patch: { guide: g.data }, where: g.where, fellBack: g.fellBack })) : null;
 
 /** Questions handed over ready-made (e.g. from a lesson) aren't regenerated */
 export const quizGenerator: Generator = (r, prefer) =>

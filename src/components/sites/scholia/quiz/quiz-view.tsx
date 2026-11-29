@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { homeWithMode, LEARN_PREFILL_KEY, PATHS } from "@/lib/routes";
+import { homeWithMode, PATHS } from "@/lib/routes";
 import { readString, writeString } from "@/lib/storage";
 import { saveRequest, useStudyRequest, type StudyRequest } from "@/hooks/use-study-request";
 import { quizGenerator } from "@/lib/ai/study";
@@ -17,7 +17,7 @@ import { PageMotif } from "@/components/sites/scholia/shell/page-motif";
 import { Rich } from "@/components/sites/scholia/rich/rich-text";
 
 const LETTERS = ["A", "B", "C", "D"];
-const SRC: Record<string, string> = { text: "From text", document: "From a document", image: "From an image", learn: "From your lesson", lesson: "From your lesson", summary: "From your summary" };
+const SRC: Record<string, string> = { text: "From text", document: "From a document", image: "From an image", guide: "From your study guide" };
 const MODE_KEY = "scholia.quiz.check";
 const ARC = 326.73;
 
@@ -29,7 +29,7 @@ interface Answer {
   checked: boolean;
 }
 
-// The questions the AI wrote for this request, or ones handed over ready-made (e.g. from a summary)
+// The questions the AI wrote for this request, or ones handed over ready-made (e.g. from flashcards)
 function pickQuiz(req: StudyRequest) {
   if (!Array.isArray(req.questions) || !req.questions.length) return null;
   return { quiz: { title: req.title || "Your quiz", topic: req.topic || "this topic", tags: req.tags || req.questions.map(() => "General"), questions: req.questions } };
@@ -236,15 +236,24 @@ export function QuizView() {
     });
     router.push(PATHS.flashcards);
   }
-  function toLearn() {
-    if (!quiz) return;
+  // A study guide on the quiz's topic, or on what was missed (written like any other: on the device when it can)
+  function toGuide() {
+    if (!quiz || !req) return;
     const tags = [...new Set(scoped.map((x) => x.tag))];
     const prompt =
       scope === "missed"
-        ? `Teach me ${quiz.topic}, step by step. I took a quiz and need help with: ${tags.join(", ")}.\n\nQuestions I missed:\n${scoped.map((x) => `- ${x.q} (answer: ${x.options[x.answer]})`).join("\n")}`
-        : `Teach me ${quiz.topic}, step by step, covering: ${tags.join(", ")}.`;
-    writeString(LEARN_PREFILL_KEY, prompt, "session");
-    router.push(homeWithMode("learn"));
+        ? `${quiz.topic}, focusing on: ${tags.join(", ")}.\n\nQuestions I missed:\n${scoped.map((x) => `- ${x.q} (answer: ${x.options[x.answer]})`).join("\n")}`
+        : `${quiz.topic}, covering: ${tags.join(", ")}.`;
+    saveRequest("guide", {
+      fresh: true,
+      prompt,
+      inputType: "quiz",
+      options: { level: "All Levels", language: opts.language },
+      route: req.route,
+      ...(req.ai ? { ai: req.ai } : {}),
+      reason: "",
+    });
+    router.push(PATHS.guide);
   }
 
   // ---------- Ask: questions about your results. Hidden while answering, so it can't be used to cheat ----------
@@ -553,7 +562,7 @@ export function QuizView() {
                   </span>
                 </div>
               </div>
-              {/* Keep learning: turn this quiz into flashcards or a lesson */}
+              {/* Keep learning: turn this quiz into flashcards or a study guide */}
               <section className="mt-8">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-sm font-semibold text-brand-dark dark:text-white">Keep learning</h2>
@@ -589,13 +598,13 @@ export function QuizView() {
                       <path d="m9 18 6-6-6-6" />
                     </svg>
                   </button>
-                  <button type="button" className="qz-next-card" onClick={toLearn}>
+                  <button type="button" className="qz-next-card" onClick={toGuide}>
                     <span className="qz-next-ic">{NEXT_ICONS.learn}</span>
                     <span className="min-w-0">
-                      <span className="qz-next-k">Learn</span>
-                      <span className="qz-next-t">Lesson</span>
+                      <span className="qz-next-k">Review</span>
+                      <span className="qz-next-t">Study guide</span>
                       <span className="qz-next-d">
-                        {scope === "missed" ? "A step-by-step lesson on what you missed, with diagrams and checks." : `A step-by-step lesson on ${quiz.topic}, with diagrams and checks.`}
+                        {scope === "missed" ? "A one-page study guide on what you missed." : `A one-page study guide on ${quiz.topic}.`}
                       </span>
                     </span>
                     <svg className="qz-next-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

@@ -7,20 +7,6 @@
       "description": "Cloud model for Learn, Summary, Quiz and Flashcards when the device can't answer (hybrid)",
       "valueType": "STRING"
     },
-    "lesson_max_parts": {
-      "defaultValue": {
-        "value": "4"
-      },
-      "description": "Most parts one topic of a Learn course is planned with (2 to 6); fewer parts means fewer AI calls per topic",
-      "valueType": "NUMBER"
-    },
-    "course_max_topics": {
-      "defaultValue": {
-        "value": "12"
-      },
-      "description": "Most topics a Learn course roadmap can have (4 to 20); a bigger subject groups neighbouring members into one topic instead of dropping any",
-      "valueType": "NUMBER"
-    },
     "device_time_limit_s": {
       "defaultValue": {
         "value": "90"

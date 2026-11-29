@@ -58,7 +58,7 @@ const MODEL: Record<string, [string, string, string, string]> = {
   unsupported: ["Not supported", "bg-gray-100 dark:bg-surface-container-high text-gray-600 dark:text-gray-400", "bg-gray-400", "This browser doesn’t have built-in AI, so Scholia uses the cloud. It needs Google Chrome 148 or later on Windows, macOS, Linux or a Chromebook Plus. The steps below show what to change."],
 };
 
-const STORE_COLORS: Record<ToolMode, string> = { learn: "#f59e0b", summary: "#0ea5e9", quiz: "#f43f5e", flashcards: "#10b981" };
+const STORE_COLORS: Record<ToolMode, string> = { guide: "#0ea5e9", quiz: "#f43f5e", flashcards: "#10b981" };
 const fmtBytes = (b: number) => (b > 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB");
 
 function SectionBlock({ id, current, title, children }: { id: Section; current: Section; title: string; children: ReactNode }) {
@@ -117,7 +117,7 @@ export function SettingsView() {
   const sampleOn = voice.current === "sample";
   function playSample() {
     if (sampleOn) return voice.stop();
-    voice.speak("sample", `Hi, I’m ${selectedVoice || DEFAULT_GEMINI_VOICE}. This is how your flashcards, quizzes and summaries will sound.`);
+    voice.speak("sample", `Hi, I’m ${selectedVoice || DEFAULT_GEMINI_VOICE}. This is how your study guides, quizzes and flashcards will sound.`);
   }
 
   // Storage used by the library on this device
@@ -237,7 +237,7 @@ export function SettingsView() {
                         On-device only
                       </span>
                     }
-                    help="Keep every lesson, summary, quiz and deck on this device. Gemini Nano in your browser writes them all, and nothing goes to the cloud, even when the model isn't ready. Turn it off to let Scholia use the cloud when your device can't do the job."
+                    help="Keep every study guide, quiz and deck on this device. Gemini Nano in your browser writes them all, and nothing goes to the cloud, even when the model isn't ready. Turn it off to let Scholia use the cloud when your device can't do the job."
                   >
                     <Switch on={settings.deviceOnly} label="On-device only" onChange={(v) => update("deviceOnly", v)} />
                   </Row>
@@ -294,7 +294,7 @@ export function SettingsView() {
                 {/* Read aloud: Gemini voices through Firebase AI Logic; device voices offline */}
                 <h3 className="mt-8 mb-3 text-sm font-semibold text-brand-dark dark:text-white">Read aloud</h3>
                 <div className="set-card">
-                  <Row label="Speaker buttons" help="Show a speaker on flashcards, quizzes and summaries.">
+                  <Row label="Speaker buttons" help="Show a speaker on study guides, quizzes and flashcards.">
                     <Switch on={settings.readAloud} label="Speaker buttons" onChange={(v) => update("readAloud", v)} />
                   </Row>
                   <Row
@@ -411,7 +411,7 @@ export function SettingsView() {
                 {confirmClear && (
                   <div className="mt-4 set-card p-5 border-red-200 dark:border-red-900/60">
                     <p className="set-label">Clear your whole library?</p>
-                    <p className="set-help">{"This deletes every saved session, summary, quiz and flashcard set on this device. It can't be undone."}</p>
+                    <p className="set-help">{"This deletes every saved study guide, quiz and flashcard set on this device. It can't be undone."}</p>
                     <div className="mt-4 flex gap-2">
                       <button
                         type="button"

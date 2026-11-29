@@ -27,11 +27,11 @@ export const FAQS: Faq[] = [
     id: "q1",
     topic: "start",
     q: "What is Scholia?",
-    text: "Scholia is a study helper with four tools: Learn writes you a step-by-step course, Summary shortens your notes, Quiz tests you on them and Flashcards turns them into cards. Summary, Quiz, Flashcards and the study chat run on the AI built into your browser when they can, so they are fast, private and work offline, and switch to the cloud when they can't. Learn writes whole courses, which is long work, so it runs in the cloud.",
+    text: "Scholia is a study helper with three tools: Study guide writes a one-page guide on a topic or from your notes, Quiz tests you and Flashcards turns it into cards. All three run on the AI built into your browser when it's available, so they are fast, private and work offline, and switch to the cloud when it isn't.",
     a: (
       <>
-        Scholia is a study helper with four tools: <b>Learn</b> writes you a step-by-step lesson, <b>Summary</b> shortens your notes, <b>Quiz</b> tests you on them and <b>Flashcards</b> turns them into cards.
-        Summary, Quiz, Flashcards and the study chat run on the AI built into your browser when they can, so they are fast, private and work offline, and switch to the cloud when they can’t. Learn writes whole courses, which is long work, so it runs in the cloud.
+        Scholia is a study helper with three tools: <b>Study guide</b> writes a one-page guide on a topic or from your notes, <b>Quiz</b> tests you and <b>Flashcards</b> turns it into cards.
+        All three run on the AI built into your browser when it’s available, so they are fast, private and work offline, and switch to the cloud when it isn’t.
       </>
     ),
   },
@@ -57,15 +57,12 @@ export const FAQS: Faq[] = [
   {
     id: "q4",
     topic: "tools",
-    q: "What is the difference between the four tools?",
-    text: "Learn: ask about a topic or paste your notes and get a lesson in parts, with diagrams, worked examples and a quick check after each part. Ask for any part to be explained another way or in more depth. Summary: paste notes or an article and get the key points. Quiz: paste notes and answer questions about them, with an explanation for each mistake. Flashcards: paste terms or notes and get a deck of cards to study.",
+    q: "What is the difference between the three tools?",
+    text: "Study guide: name a topic or paste your notes and get one page with the core concept, a table of the main types or stages, the key formulas and what each variable means, and exam takeaways. Quiz: paste notes and answer questions about them, with an explanation for each mistake. Flashcards: paste terms or notes and get a deck of cards to study.",
     a: (
       <ul>
         <li>
-          <b>Learn</b>: ask about a topic or paste your notes and get a lesson in parts, with diagrams, worked examples and a quick check after each part. Ask for any part to be explained another way or in more depth.
-        </li>
-        <li>
-          <b>Summary</b>: paste notes or an article and get the key points.
+          <b>Study guide</b>: name a topic or paste your notes and get one page with the core concept, a table of the main types or stages, the key formulas and what each variable means, and exam takeaways.
         </li>
         <li>
           <b>Quiz</b>: paste notes and answer questions about them, with an explanation for each mistake.
@@ -80,11 +77,11 @@ export const FAQS: Faq[] = [
     id: "q5",
     topic: "tools",
     q: "Can I use a file or a photo instead of pasting text?",
-    text: "Yes. Choose Document (PDF, Word, TXT or Markdown) or Image (a photo of your notes or a slide) at the top of the input box, then drop the file in or browse for it. You can also drag a file straight onto the box. In Text, use the mic to speak your question. Learn takes text or a document; Summary, Quiz and Flashcards also take images.",
+    text: "Yes. Choose Document (PDF, Word, TXT or Markdown) or Image (a photo of your notes or a slide) at the top of the input box, then drop the file in or browse for it. You can also drag a file straight onto the box. In Text, use the mic to speak your question. Every tool takes text, documents and images.",
     a: (
       <>
         Yes. Choose <b>Document</b> (PDF, Word, TXT or Markdown) or <b>Image</b> (a photo of your notes or a slide) at the top of the input box, then drop the file in or browse for it. You can also drag a file straight onto
-        the box. In <b>Text</b>, use the mic to speak your question. Learn takes text or a document; Summary, Quiz and Flashcards also take images.
+        the box. In <b>Text</b>, use the mic to speak your question. Every tool takes text, documents and images.
       </>
     ),
   },
@@ -146,10 +143,10 @@ export const FAQS: Faq[] = [
     id: "q11",
     topic: "offline",
     q: "Does Scholia work offline?",
-    text: "Yes, as long as the built-in model is ready on your device. Summary, Quiz, Flashcards and the study chat keep working, and everything in your Library opens without a connection, including courses you've made. Learn needs a connection to write a new course.",
+    text: "Yes, as long as the built-in model is ready on your device. Study guide, Quiz, Flashcards and the study chat keep working, and everything in your Library opens without a connection.",
     a: (
       <>
-        Yes, as long as the built-in model is ready on your device. Summary, Quiz, Flashcards and the study chat keep working, and everything in your <Link href="/library/">Library</Link> opens without a connection, including courses you’ve made. Learn needs a connection to write a new course.
+        Yes, as long as the built-in model is ready on your device. Study guide, Quiz, Flashcards and the study chat keep working, and everything in your <Link href="/library/">Library</Link> opens without a connection.
       </>
     ),
   },

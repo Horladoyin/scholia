@@ -6,7 +6,7 @@ import { deletedIds, forgetLocalLibrary, loadLibrary, replaceLocalLibrary, setLi
 import { readJson, writeJson } from "@/lib/storage";
 
 /**
- * Keeps the library in Firestore at users/{uid}/library/{id}, one document per lesson, summary, quiz or deck.
+ * Keeps the library in Firestore at users/{uid}/library/{id}, one document per study guide, quiz or deck.
  * Only its owner can read or write it (firestore.rules). The browser's copy and the cloud's are merged by
  * `updatedAt`, so what you made offline or as a guest is uploaded, and what you made on another device appears.
  * - Guest → signs up: same account (linked), nothing moves.

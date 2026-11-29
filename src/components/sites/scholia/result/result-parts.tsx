@@ -6,7 +6,7 @@ import { ChipIcon, CloudIcon, TOOL_ICONS } from "@/components/sites/scholia/icon
 import { Inline, richPlain } from "@/components/sites/scholia/rich/rich-text";
 import { RecentForTool } from "./recent-for-tool";
 
-/** Pieces shared by the result pages (Learn, Summary, Quiz, Flashcards): header chips, speaker, "keep learning" cards. */
+/** Pieces shared by the result pages (Study guide, Quiz, Flashcards): header chips, speaker, "keep learning" cards. */
 
 const svg = (children: ReactNode) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -100,7 +100,7 @@ export function Speaker({ className, on, label, onClick, tabIndex }: { className
   );
 }
 
-/** A "Keep learning" card (Learn / Quiz / Flashcards hand-offs) */
+/** A "Keep studying" card (Study guide / Quiz / Flashcards hand-offs) */
 export function NextCard({ id, k, t, d, icon, onClick }: { id?: string; k: string; t: string; d: string; icon: ReactNode; onClick: () => void }) {
   return (
     <button type="button" id={id} className="qz-next-card" onClick={onClick}>
@@ -143,15 +143,14 @@ export function Bold({ text }: { text: string }) {
 /** AI text as plain words, for reading aloud, copying and counting */
 export const plain = (s: string) => richPlain(s);
 
-const EMPTY_TITLE: Record<ToolMode, string> = { learn: "No lesson yet", summary: "No summary yet", quiz: "No quiz yet", flashcards: "No flashcards yet" };
+const EMPTY_TITLE: Record<ToolMode, string> = { guide: "No study guide yet", quiz: "No quiz yet", flashcards: "No flashcards yet" };
 const EMPTY_ASK: Record<ToolMode, string> = {
-  learn: "Tell Scholia what you want to learn and it will write a step-by-step lesson for you.",
-  summary: "Paste your notes or add a document and Scholia will summarize it for you.",
+  guide: "Give Scholia a topic, or paste your notes, and it will write a one-page study guide.",
   quiz: "Give Scholia a topic or your notes and it will write a quiz to test you.",
   flashcards: "Give Scholia a topic or your notes and it will make flashcards for you.",
 };
 
-const EMPTY_NAME: Record<ToolMode, string> = { learn: "lesson", summary: "summary", quiz: "quiz", flashcards: "set of flashcards" };
+const EMPTY_NAME: Record<ToolMode, string> = { guide: "study guide", quiz: "quiz", flashcards: "set of flashcards" };
 
 /**
  * Shown on a tool page when there's nothing to show: the bare page (with your recent ones of this kind to pick up),

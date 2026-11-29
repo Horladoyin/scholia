@@ -10,7 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: `${base}/`,
     name: "Scholia",
     short_name: "Scholia",
-    description: "Learn, summarise, quiz and make flashcards, with AI on your device where it can run.",
+    description: "Study guides, quizzes and flashcards, with AI on your device where it can run.",
     start_url: `${base}/`,
     scope: `${base}/`,
     display: "standalone",

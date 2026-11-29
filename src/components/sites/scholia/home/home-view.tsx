@@ -8,7 +8,7 @@ import { useSettings } from "@/hooks/use-settings";
 import { saveRequest } from "@/hooks/use-study-request";
 import { fileKind, FileReadError, readFileText } from "@/lib/read-file";
 import { deviceMaxChars } from "@/lib/ai/hybrid";
-import { LEARN_PREFILL_KEY, PATHS, TOOL_PAGES } from "@/lib/routes";
+import { PATHS, TOOL_PAGES } from "@/lib/routes";
 import { readString, remove, writeString } from "@/lib/storage";
 import { useShell, useShellHandlers } from "@/components/sites/scholia/shell/shell-context";
 import { ArrowUpIcon, TOOL_ICONS } from "@/components/sites/scholia/icons";
@@ -19,7 +19,7 @@ import { AI_PICK_KEY, AiPicker, type AiPick } from "./ai-pick";
 
 const MAX_FILE = 10 * 1024 * 1024;
 const MAX_FILES = 5;
-const TOOL_LABEL: Record<ToolMode, string> = { learn: "Learn", summary: "Summary", quiz: "Quiz", flashcards: "Flashcards" };
+const TOOL_LABEL: Record<ToolMode, string> = { guide: "Study guide", quiz: "Quiz", flashcards: "Flashcards" };
 const fmtSize = (b: number) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
 
 interface Attachment {
@@ -50,8 +50,8 @@ export function HomeView() {
   const { settings, loaded } = useSettings();
   const status = useAiStatus();
 
-  const [tool, setTool] = useState<ToolMode>("learn");
-  const [title, setTitle] = useState(TITLES.learn);
+  const [tool, setTool] = useState<ToolMode>("guide");
+  const [title, setTitle] = useState(TITLES.guide);
   const [titleHidden, setTitleHidden] = useState(false);
   const [text, setText] = useState("");
   const [files, setFiles] = useState<Attachment[]>([]);
@@ -102,7 +102,7 @@ export function HomeView() {
     if (focus) requestAnimationFrame(() => taRef.current?.focus());
   }
 
-  // Start mode: ?mode=…, else the default tool from Settings. A lesson request handed over from another page fills the box.
+  // Start mode: ?mode=…, else the default tool from Settings
   // undefined until ModeFromUrl has reported the URL
   const [urlMode, setUrlMode] = useState<string | null | undefined>(undefined);
   const started = useRef(false);
@@ -115,19 +115,8 @@ export function HomeView() {
       return;
     }
     started.current = true;
-    const startMode = (TOOL_PAGES as string[]).includes(q || "") ? (q as ToolMode) : TOOL_PAGES.includes(settings.defaultTool) ? settings.defaultTool : "learn";
+    const startMode = (TOOL_PAGES as string[]).includes(q || "") ? (q as ToolMode) : TOOL_PAGES.includes(settings.defaultTool) ? settings.defaultTool : "guide";
     setMode(startMode, false);
-    const prefill = readString(LEARN_PREFILL_KEY, "session");
-    if (prefill && q === "learn") {
-      remove(LEARN_PREFILL_KEY, "session");
-      setText(prefill);
-      requestAnimationFrame(() => {
-        const ta = taRef.current;
-        if (!ta) return;
-        ta.focus();
-        ta.setSelectionRange(prefill.length, prefill.length);
-      });
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, urlMode]);
 
@@ -248,11 +237,8 @@ export function HomeView() {
     tip = "Runs on your device when a local model is available, and switches to the cloud automatically when it isn't.";
   }
   // A choice made in the pill's menu, when it can run right now (otherwise Hybrid applies)
-  // Learn writes whole courses, and only the cloud model does that well (Gemini Nano gets stuck on work this long)
-  const learn = tool === "learn";
-  const deviceBlock = learn
-    ? "Learn writes whole courses in the cloud."
-    : status.device === "checking" ? "Checking for the on-device model…" : status.device !== "available" ? "Gemini Nano isn’t ready in this browser." : cloudReason ? `${language} needs the cloud.` : "";
+  const deviceBlock =
+    status.device === "checking" ? "Checking for the on-device model…" : status.device !== "available" ? "Gemini Nano isn’t ready in this browser." : cloudReason ? `${language} needs the cloud.` : "";
   const cloudBlock = status.deviceOnly ? "On-device only is on in Settings." : !status.online ? "You’re offline." : "";
   const pick: AiPick = (aiPick === "device" && deviceBlock) || (aiPick === "cloud" && cloudBlock) ? "auto" : aiPick;
   if (pick === "device") {
@@ -271,18 +257,6 @@ export function HomeView() {
       where = "Cloud";
       tip = `This is a long document (about ${k(length)} characters). Gemini Nano can read about ${k(budget)}, so Scholia reads all of it in the cloud.`;
     } else tip = `${tip} This is a long document (about ${k(length)} characters): Gemini Nano reads the first ${k(budget)}.`;
-  }
-  if (learn) {
-    if (status.deviceOnly) {
-      where = "Paused";
-      tip = "Learn writes whole courses with Gemini in the cloud, so it’s off while On-device only is on. Summary, Quiz and Flashcards run on your device.";
-    } else if (!status.online) {
-      where = "Paused";
-      tip = "Learn writes whole courses with Gemini in the cloud, so it needs a connection. Summary, Quiz and Flashcards work offline on your device.";
-    } else {
-      where = "Cloud";
-      tip = "Learn writes whole courses with Gemini in the cloud. The chat beside each lesson runs on your device when it can.";
-    }
   }
   function choosePick(p: AiPick) {
     setAiPick(p);
@@ -314,7 +288,7 @@ export function HomeView() {
       fileNames: files.map((x) => x.file.name),
       options: options[tool],
       route: where === "Cloud" ? "cloud" : "device",
-      ...(pick === "auto" || learn ? {} : { ai: pick }),
+      ...(pick === "auto" ? {} : { ai: pick }),
       reason: pick === "cloud" ? "You picked Cloud for this one." : where === "Cloud" ? tip : "",
     });
     router.push(PATHS[tool]);

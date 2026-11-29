@@ -2,7 +2,7 @@ import { fetchAndActivate, getRemoteConfig, getValue, activate, onConfigUpdate, 
 import { firebaseApp } from "@/lib/firebase";
 
 /**
- * Firebase Remote Config: the cloud model and the lesson length, so they can be changed from the console
+ * Firebase Remote Config: the cloud model and Gemini Nano's limits, so they can be changed from the console
  * without a new build.
  * The defaults below are what the app uses until (or unless) the console says otherwise, so it works offline
  * and before the first fetch. The template published to the project is scholia/remoteconfig.template.json.
@@ -10,12 +10,8 @@ import { firebaseApp } from "@/lib/firebase";
  */
 
 const RC_DEFAULTS = {
-  /** Cloud model for the hybrid tools (Learn, Summary, Quiz, Flashcards) when the device can't answer */
+  /** Cloud model for the hybrid tools (Study guide, Quiz, Flashcards) when the device can't answer */
   hybrid_cloud_model: process.env.NEXT_PUBLIC_GEMINI_MODEL || "gemini-3.5-flash-lite",
-  /** Most parts one topic of a Learn course is planned with (2 to 6); fewer parts = fewer AI calls per topic */
-  lesson_max_parts: "4",
-  /** Most topics a Learn course's roadmap can have (4 to 20); a bigger subject groups neighbouring members, never drops them */
-  course_max_topics: "12",
   /** Longest Gemini Nano may take on one answer before Scholia stops it and the cloud writes it (seconds) */
   device_time_limit_s: "90",
   /** The most material (characters) Gemini Nano gets; a longer document goes to the cloud, which reads all of it */

@@ -20,7 +20,7 @@ const cloudModel = () => rcString("hybrid_cloud_model");
  *  - "device": on-device first, cloud if the device can't (PREFER_ON_DEVICE)
  *  - "cloud": cloud first, on-device if the cloud can't be reached (PREFER_IN_CLOUD)
  *  - "device-only": never leave the device (ONLY_ON_DEVICE; the "On-device only" setting)
- *  - "cloud-only": only the cloud (ONLY_IN_CLOUD): work too long for Gemini Nano (Learn's courses), and the cloud
+ *  - "cloud-only": only the cloud (ONLY_IN_CLOUD): a long document, and the cloud
  *    writing what Nano couldn't. No quiet slip back to the device.
  */
 export type Preference = "device" | "cloud" | "device-only" | "cloud-only";

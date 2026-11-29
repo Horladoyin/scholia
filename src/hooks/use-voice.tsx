@@ -5,7 +5,7 @@ import { useSettings } from "@/hooks/use-settings";
 import { cloudTtsAvailable, DEFAULT_GEMINI_VOICE, isGeminiVoice, speakCloud, type CloudSpeech } from "@/lib/ai/tts";
 
 /**
- * Read aloud: the speaker buttons on Flashcards, Quiz, Learn and Summary.
+ * Read aloud: the speaker buttons on Study guide, Quiz and Flashcards.
  * Reads with a Gemini voice through Firebase AI Logic (lib/ai/tts.ts) only. Speech output is cloud only,
  * so speakers are hidden when Firebase isn't set up, when offline, or with "On-device only" on.
  * speak(key, text) / toggle(key, text); `current` is the key being read (lights up the right button).

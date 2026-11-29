@@ -53,7 +53,7 @@ export function PrivacyView() {
           <Section id="library" title="What Scholia keeps">
             <Items>
               <li>
-                <strong>Your library:</strong> each lesson, summary, quiz and flashcard deck you make, together with what you asked for (the text you typed, or the text read from a file you added) and your progress. It’s kept in this browser so it opens offline, and in{" "}
+                <strong>Your library:</strong> each study guide, quiz and flashcard deck you make, together with what you asked for (the text you typed, or the text read from a file you added) and your progress. It’s kept in this browser so it opens offline, and in{" "}
                 <A href="https://firebase.google.com/docs/firestore">Cloud Firestore</A> under your account so it’s backed up and reaches your other devices. Only your account can read it.
               </li>
               <li>

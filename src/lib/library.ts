@@ -10,20 +10,19 @@ import { readJson, remove, writeJson } from "@/lib/storage";
  * instantly and offline, and each change is copied to your account in Firestore (lib/library-sync.ts), so it
  * follows you to another device when you sign in.
  * Shared by the sidebar ("Recent"), /library and /settings. Each item keeps the full request, so
- * opening it shows the same lesson, summary, quiz or deck again without asking the AI.
+ * opening it shows the same study guide, quiz or deck again without asking the AI.
  */
 
 /** The type label on a library card: neutral, with the type's icon in the brand colour */
 const LABEL = "text-gray-600 dark:text-gray-300 ring-1 ring-inset ring-gray-200 dark:ring-surface-container-high [&_svg]:text-brand-primary dark:[&_svg]:text-indigo-300";
 
 export const LIBRARY_TYPES: Record<ToolMode, { label: string; plural: string; action: string; chip: string }> = {
-  learn: { label: "Lesson", plural: "Lessons", action: "Continue", chip: LABEL },
-  summary: { label: "Summary", plural: "Summaries", action: "Read", chip: LABEL },
+  guide: { label: "Study guide", plural: "Study guides", action: "Read", chip: LABEL },
   quiz: { label: "Quiz", plural: "Quizzes", action: "Retake quiz", chip: LABEL },
   flashcards: { label: "Flashcards", plural: "Flashcards", action: "Study cards", chip: LABEL },
 };
 
-export const TOOL_ORDER: ToolMode[] = ["learn", "summary", "quiz", "flashcards"];
+export const TOOL_ORDER: ToolMode[] = ["guide", "quiz", "flashcards"];
 
 export interface SavedStudy extends LibraryItem {
   request: StudyRequest;
@@ -50,7 +49,8 @@ const CHANGED = "scholia:library";
 
 export function loadLibrary(): SavedStudy[] {
   const items = readJson<SavedStudy[]>(KEY, []);
-  return Array.isArray(items) ? items : [];
+  // Lessons and summaries from before the study guide replaced them aren't shown (no page opens them now)
+  return Array.isArray(items) ? items.filter((x) => x && x.type in LIBRARY_TYPES) : [];
 }
 
 /** One saved item, or null if it isn't in this browser's library (yet: the sync may still bring it) */
@@ -86,9 +86,7 @@ export function replaceLocalLibrary(items: SavedStudy[]) {
 /** Title and a short description of what was made, from the generated content */
 function describe(tool: ToolMode, r: StudyRequest): { title: string; meta: string } | null {
   const n = (k: number, one: string, many = `${one}s`) => `${k} ${k === 1 ? one : many}`;
-  if (tool === "learn" && r.course) return { title: r.course.roadmap.title, meta: n(r.course.roadmap.topics.length, "topic") };
-  if (tool === "learn" && r.lesson) return { title: r.lesson.outline.title, meta: n(r.lesson.outline.parts.length, "part") };
-  if (tool === "summary" && r.summary) return { title: r.summary.title, meta: n(r.summary.points.filter(([l]) => l === 1).length, "key point") };
+  if (tool === "guide" && r.guide) return { title: r.guide.title, meta: n(r.guide.takeaways.length, "takeaway") };
   if (tool === "quiz" && r.questions?.length) return { title: r.title || "Quiz", meta: n(r.questions.length, "question") };
   if (tool === "flashcards" && r.cards?.length) return { title: r.title || "Flashcards", meta: n(r.cards.length, "card") };
   return null;
@@ -105,7 +103,7 @@ export function saveToLibrary(tool: ToolMode, r: StudyRequest, where: Where): st
   return id;
 }
 
-/** Keep a saved item's request current (a lesson gains its parts as they are written) */
+/** Keep a saved item's request current */
 export function updateLibraryRequest(id: string | undefined, r: StudyRequest) {
   if (!id) return;
   const items = loadLibrary();

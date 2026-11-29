@@ -2,7 +2,7 @@ import type { Where } from "@/types";
 import { generate, hybridConfigured, type Preference } from "@/lib/ai/hybrid";
 
 /**
- * Turns an attached file into text once, when it's attached, so every tool (and every Learn part written later)
+ * Turns an attached file into text once, when it's attached, so every tool
  * reads the same words, and reloads and the library need nothing more than text.
  *  - TXT / Markdown: read as is.
  *  - Word (.docx): unzipped and read in the browser. Offline, nothing sent anywhere.

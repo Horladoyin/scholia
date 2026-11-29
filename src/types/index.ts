@@ -1,4 +1,4 @@
-export type ToolMode = "learn" | "summary" | "quiz" | "flashcards";
+export type ToolMode = "guide" | "quiz" | "flashcards";
 
 export type PageKey = "home" | "library" | ToolMode | "settings" | "help";
 
@@ -14,7 +14,7 @@ export interface Settings {
   keepOffline: boolean;
   /** true = never use the cloud */
   deviceOnly: boolean;
-  /** Speaker buttons on Flashcards, Quiz, Learn and Summary */
+  /** Speaker buttons on Study guide, Quiz and Flashcards */
   readAloud: boolean;
   /** A Gemini voice name for read aloud; "" = the default (Kore) */
   ttsVoice: string;
@@ -84,14 +84,21 @@ export interface ChatContext {
 /** [question, options, answer index, why] */
 export type QuizQuestion = [string, string[], number, string];
 
-/** points: [level, text]. Short shows level 1, Medium levels 1–2, Detailed all. **bold** marks key words. */
-export interface SummaryData {
+/** A one-page study guide. Text fields may hold **bold**, `code` and $maths$; formulas and symbols are LaTeX. */
+export interface GuideData {
+  /** "<Subject> Study Guide: <topic>" */
   title: string;
   topic: string;
-  tldr: string;
-  points: [number, string][];
-  terms: [string, string][];
-  quiz: QuizQuestion[];
+  /** The core concept: what it is and why it matters, 2–3 sentences */
+  concept: string;
+  /** The main types, stages or parts side by side (dropped when the model's table didn't hold together) */
+  table: { title: string; head: string[]; rows: string[][] } | null;
+  /** [name, LaTeX] */
+  formulas: [string, string][];
+  /** [symbol in LaTeX, what it stands for]: the "Where:" list under the formulas */
+  variables: [string, string][];
+  /** [label, one sentence] */
+  takeaways: [string, string][];
 }
 
 export interface Deck {
@@ -99,7 +106,7 @@ export interface Deck {
   cards: [string, string][];
 }
 
-// ---------- Learn: a lesson written part by part ----------
+// ---------- Drawings and blocks inside rich text ----------
 
 /** A diagram the AI describes and the app draws (components/sites/scholia/learn/diagram.tsx) */
 export type DiagramType = "mermaid" | "jsxgraph" | "molecule" | "boxes" | "sketch" | "graph" | "flow" | "cycle" | "tree" | "parts" | "compare" | "timeline" | "bars" | "line";
@@ -171,7 +178,7 @@ export interface Diagram {
   caption?: string;
 }
 
-/** One block of a lesson part. `**word**` marks a key word. */
+/** A block the rich-text checks turn a drawing or table into. `**word**` marks a key word. */
 export type LessonBlock =
   | { kind: "text"; text: string }
   | { kind: "callout"; tone: "example" | "tip" | "mistake" | "remember"; text: string }
@@ -183,68 +190,3 @@ export type LessonBlock =
   | { kind: "code"; code: string; language?: string }
   | { kind: "table"; title: string; head: string[]; rows: string[][] }
   | { kind: "diagram"; diagram: Diagram };
-
-/** A quick check at the end of a part */
-export interface LessonCheck {
-  question: string;
-  options: string[];
-  answer: number;
-  why: string;
-}
-
-export interface LessonPart {
-  heading: string;
-  blocks: LessonBlock[];
-  check?: LessonCheck;
-  /** Where the AI wrote this part */
-  where: Where;
-  /** Rewritten with "Explain it another way" */
-  simpler?: boolean;
-  /** Why Gemini Nano was stopped before the cloud wrote it, when it was */
-  stalled?: string;
-}
-
-/** The plan: written first, then each part */
-export interface LessonOutline {
-  title: string;
-  topic: string;
-  /** One line: why this matters */
-  hook: string;
-  parts: { heading: string; goal: string }[];
-  terms: [string, string][];
-  /** When this lesson is one topic of a course: where it sits, so its parts build on the topics before it */
-  course?: { title: string; index: number; topics: string[] };
-}
-
-/** A lesson as written so far (parts are null until written); kept on the Learn request and in the library */
-export interface SavedLesson {
-  outline: LessonOutline;
-  outlineWhere: Where;
-  parts: (LessonPart | null)[];
-  /** Answers to each part's check (the option picked), for the score */
-  answers?: (number | null)[];
-}
-
-/** One stop on a course roadmap; its lesson is planned and written when the learner gets to it */
-interface CourseTopic {
-  heading: string;
-  goal: string;
-}
-
-/** The roadmap: written first, as many topics as the subject needs */
-export interface CourseRoadmap {
-  title: string;
-  topic: string;
-  /** One line: why this matters */
-  hook: string;
-  topics: CourseTopic[];
-}
-
-/** A course as written so far: each topic's lesson is null until its turn */
-export interface SavedCourse {
-  roadmap: CourseRoadmap;
-  roadmapWhere: Where;
-  lessons: (SavedLesson | null)[];
-  /** The topic being studied */
-  current: number;
-}
