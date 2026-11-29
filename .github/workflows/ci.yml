@@ -15,5 +15,6 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      # npm install, not npm ci: it repairs small lock-file differences between npm versions instead of failing
+      - run: npm install --no-audit --no-fund
       - run: npm run check

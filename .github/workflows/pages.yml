@@ -25,7 +25,8 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      # npm install, not npm ci: it repairs small lock-file differences between npm versions instead of failing
+      - run: npm install --no-audit --no-fund
       # Project sites are served from /<repo>; a user site (<name>.github.io) or a custom domain needs no base path
       - run: npm run build
         env:

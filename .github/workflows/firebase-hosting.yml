@@ -23,7 +23,15 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      # Never publish a build without the Firebase config: it would have no AI
+      - name: Check the Firebase variables are set
+        run: |
+          if [ -z "${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}" ] || [ -z "${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}" ]; then
+            echo "::error::Add the NEXT_PUBLIC_FIREBASE_* values under Settings > Secrets and variables > Actions > Variables"
+            exit 1
+          fi
+      # npm install, not npm ci: it repairs small lock-file differences between npm versions instead of failing
+      - run: npm install --no-audit --no-fund
       - run: npm run check
         env:
           NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
