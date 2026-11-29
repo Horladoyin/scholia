@@ -552,7 +552,10 @@ html.dark:where([data-page="learn"]) {
   .ln-rail-item.active .ln-rail-n { border-color: var(--ln-ink); color: var(--ln-ink); }
   .ln-rail-n.ln-st-ok { background: var(--ln-ok); border-color: var(--ln-ok); color: #fff; }
   .ln-rail-n.ln-st-miss { border-color: var(--ln-bad); color: var(--ln-bad); }
-  .ln-rail-n.ln-st-writing { border-style: dashed; animation: ln-spin 1.6s linear infinite; }
+  /* Writing: only the dashed ring turns; the number stays upright */
+  .ln-rail-n.ln-st-writing { position: relative; border-color: transparent; }
+  .ln-rail-n.ln-st-writing::before { content: ""; position: absolute; inset: -1.5px; border-radius: inherit; border: 1.5px dashed var(--ln-line); animation: ln-spin 1.6s linear infinite; }
+  .ln-rail-item.active .ln-rail-n.ln-st-writing::before { border-color: var(--ln-ink); }
   .ln-rail-t { flex: 1; min-width: 0; padding-top: 2px; }
   .ln-rail-s { padding-top: 3px; font-size: 11px; font-weight: 500; color: var(--ln-faint); }
   .ln-rail-score { margin: 16px 10px 0; }
@@ -707,7 +710,7 @@ html.dark:where([data-page="learn"]) {
 
   @media (prefers-reduced-motion: reduce) {
     .ln-step-in, .ln-check-why { animation: none; }
-    .ln-rail-n.ln-st-writing, .ln-wait-dot { animation: none; }
+    .ln-rail-n.ln-st-writing::before, .ln-wait-dot { animation: none; }
     .ln-tnav-btn { transition: none; }
   }
 }
