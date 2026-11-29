@@ -43,7 +43,9 @@ type Row = [name: string, icon: typeof ChipIcon, label: string, tone: StatusTone
 
 /** The three rows: the model in the browser, the cloud model, and the internet connection the cloud needs. */
 function statusRows(s: AiStatus): Row[] {
-  const [dLabel, dTone] = DEVICE[s.device] || DEVICE.unavailable;
+  const [word, dTone] = DEVICE[s.device] || DEVICE.unavailable;
+  // While Gemini Nano downloads, how far it has got (Chrome reports it once a page follows the download)
+  const dLabel = s.device === "downloading" && s.progress !== null ? `${word} ${Math.floor(s.progress * 100)}%` : word;
   return [
     ["On-device", ChipIcon, dLabel, dTone],
     ["Cloud", CloudIcon, s.cloud[0], s.cloud[1]],

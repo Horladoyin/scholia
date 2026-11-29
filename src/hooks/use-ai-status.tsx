@@ -27,6 +27,32 @@ export function AiStatusProvider({ children }: { children: ReactNode }) {
 
   // Only the latest check keeps polling
   const run = useRef(0);
+  /** A progress listener is attached to the running download */
+  const following = useRef(false);
+  /** Chrome refused to let this page follow a running download without a click */
+  const followRefused = useRef(false);
+  /** The latest check(), for follow() to call when the download ends */
+  const recheck = useRef<() => void>(() => {});
+
+  // A download that's already running (started here, in another tab or by Chrome): ask Chrome to report its progress.
+  // create() joins the running download; if Chrome wants a click for it first, the 8-second check carries on instead.
+  const follow = useCallback(() => {
+    if (following.current || followRefused.current) return;
+    following.current = true;
+    downloadDeviceModel((p) => alive.current && setProgress(p))
+      .then(() => {
+        following.current = false;
+        if (!alive.current) return;
+        setProgress(null);
+        recheck.current();
+      })
+      .catch(() => {
+        // Chrome wouldn't let this page join the download (it wants a click first): don't ask again on every check
+        following.current = false;
+        followRefused.current = true;
+        if (alive.current) setProgress(null);
+      });
+  }, []);
   const check = useCallback(async () => {
     const id = ++run.current;
     clearTimeout(timer.current);
@@ -36,10 +62,15 @@ export function AiStatusProvider({ children }: { children: ReactNode }) {
       const state = KNOWN.includes(raw as DeviceModelState) ? (raw as DeviceModelState) : "unavailable";
       setDevice(state);
       if (state !== "downloading") return;
+      follow();
       // A download (ours or one Chrome started) is running: look again shortly
       await new Promise((r) => (timer.current = setTimeout(r, 8000)));
     }
-  }, []);
+  }, [follow]);
+
+  useEffect(() => {
+    recheck.current = check;
+  }, [check]);
 
   useEffect(() => {
     alive.current = true;
@@ -59,7 +90,9 @@ export function AiStatusProvider({ children }: { children: ReactNode }) {
   }, [check]);
 
   const download = useCallback(() => {
-    if (progress !== null) return;
+    if (progress !== null || following.current) return;
+    following.current = true;
+    followRefused.current = false;
     setDownloadError("");
     setProgress(0);
     setDevice("downloading");
@@ -68,6 +101,7 @@ export function AiStatusProvider({ children }: { children: ReactNode }) {
         if (alive.current) setDownloadError(e instanceof Error ? e.message : "The download didn’t start.");
       })
       .finally(() => {
+        following.current = false;
         if (!alive.current) return;
         setProgress(null);
         check();
