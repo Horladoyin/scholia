@@ -1,0 +1,519 @@
+/* Page styles, scoped to html[data-page="…"] with zero added specificity (set in app/layout.tsx). */
+        :where(html[data-page="quiz"]) body {
+            font-family: var(--font-sans);
+            background-color: #f9fafb;
+            transition: background-color 0.3s ease;
+        }
+        html.dark:where([data-page="quiz"]) body {
+            background-color: #121414;
+        }
+
+        :where(html[data-page="quiz"]) .bg-main-wrapper {
+            background-color: #f9fafb;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            transition: background-color 0.3s ease;
+        }
+        html.dark:where([data-page="quiz"]) .bg-main-wrapper {
+            background-color: #121414;
+        }
+
+        :where(html[data-page="quiz"]) .hero-bg-glow {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(79, 70, 229, 0.12) 0%, rgba(255, 255, 255, 0) 70%);
+            z-index: 0;
+            pointer-events: none;
+        }
+        html.dark:where([data-page="quiz"]) .hero-bg-glow {
+            background: radial-gradient(circle, rgba(79, 70, 229, 0.12) 0%, rgba(18, 20, 20, 0) 70%);
+        }
+
+        /* Toggle switch */
+        :where(html[data-page="quiz"]) .theme-toggle { position: relative; width: 48px; height: 26px; border-radius: 9999px; background: #E5E7EB; border: none; cursor: pointer; transition: background 0.3s; padding: 0; }
+        html.dark:where([data-page="quiz"]) .theme-toggle { background: #292a2a; }
+        :where(html[data-page="quiz"]) .theme-toggle .toggle-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 9999px; background: #fff; display: flex; align-items: center; justify-content: center; transition: transform 0.3s, background 0.3s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+        html.dark:where([data-page="quiz"]) .theme-toggle .toggle-knob { transform: translateX(22px); background: #4F46E5; }
+        :where(html[data-page="quiz"]) .toggle-knob svg { width: 14px; height: 14px; }
+        :where(html[data-page="quiz"]) .sun-icon { color: #f59e0b; }
+        :where(html[data-page="quiz"]) .moon-icon { display: none; color: #fff; }
+        html.dark:where([data-page="quiz"]) .sun-icon { display: none; }
+        html.dark:where([data-page="quiz"]) .moon-icon { display: block; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        :where(html[data-page="quiz"]) .hero-icon {
+            position: absolute;
+            color: #4F46E5;
+            opacity: 0.15;
+            animation: float 6s ease-in-out infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+        html.dark:where([data-page="quiz"]) .hero-icon {
+            opacity: 0.2;
+            color: #4F46E5;
+        }
+
+        /* ================= Scrollbars (thin) ================= */
+        :where(html[data-page="quiz"]) .sb-scroll { scrollbar-width: thin; scrollbar-color: rgba(17,17,17,.14) transparent; }
+        :where(html[data-page="quiz"]) .sb-scroll:hover { scrollbar-color: rgba(17,17,17,.38) transparent; }
+        html.dark:where([data-page="quiz"]) .sb-scroll { scrollbar-color: rgba(255,255,255,.12) transparent; }
+        html.dark:where([data-page="quiz"]) .sb-scroll:hover { scrollbar-color: rgba(255,255,255,.34) transparent; }
+        :where(html[data-page="quiz"]) .thin-scroll { scrollbar-width: thin; scrollbar-color: rgba(17,17,17,.18) transparent; }
+        html.dark:where([data-page="quiz"]) .thin-scroll { scrollbar-color: rgba(255,255,255,.16) transparent; }
+        :where(html[data-page="quiz"]) .no-scrollbar { scrollbar-width: none; }
+        :where(html[data-page="quiz"]) .no-scrollbar::-webkit-scrollbar { display: none; }
+
+        /* ================= App shell + left sidebar ================= */
+        :where(html[data-page="quiz"]) #sidebar {
+            width: 264px;
+            background: #f3f4f6;
+            border-right: 1px solid #E5E7EB;
+            transition: width 0.2s ease, transform 0.25s ease, background-color 0.3s ease;
+        }
+        html.dark:where([data-page="quiz"]) #sidebar { background: #0d0f0f; border-right-color: #1e2020; }
+
+        :where(html[data-page="quiz"]) .sb-item {
+            display: flex; align-items: center; gap: 12px;
+            height: 38px; padding: 0 10px; border-radius: 8px;
+            font-size: 0.875rem; font-weight: 500; color: #374151;
+            white-space: nowrap; transition: background-color 0.15s, color 0.15s;
+        }
+        :where(html[data-page="quiz"]) .sb-item svg { flex-shrink: 0; width: 18px; height: 18px; }
+        :where(html[data-page="quiz"]) .sb-item:hover { background: #e5e7eb; color: #111111; }
+        html.dark:where([data-page="quiz"]) .sb-item { color: #c7c7c7; }
+        html.dark:where([data-page="quiz"]) .sb-item:hover { background: #1e2020; color: #ffffff; }
+        :where(html[data-page="quiz"]) .sb-item.active { background: #fff; color: #111111; font-weight: 600; box-shadow: 0 1px 2px rgba(17,17,17,.06), inset 0 0 0 1px #E5E7EB; }
+        :where(html[data-page="quiz"]) .sb-item.active svg { color: #4F46E5; }
+        html.dark:where([data-page="quiz"]) .sb-item.active { background: #1e2020; color: #fff; box-shadow: inset 0 0 0 1px #2f3131; }
+        html.dark:where([data-page="quiz"]) .sb-item.active svg { color: #818cf8; }
+
+        :where(html[data-page="quiz"]) .sb-new {
+            display: flex; align-items: center; gap: 10px;
+            height: 40px; padding: 0 12px; border-radius: 10px;
+            background: #4F46E5; color: #fff; font-size: 0.875rem; font-weight: 600;
+            box-shadow: 0 0 24px -8px rgba(79, 70, 229, 0.6);
+            white-space: nowrap; transition: background-color 0.15s;
+        }
+        :where(html[data-page="quiz"]) .sb-new:hover { background: #4338ca; }
+        :where(html[data-page="quiz"]) .sb-new svg { flex-shrink: 0; width: 18px; height: 18px; }
+
+        :where(html[data-page="quiz"]) .sb-heading {
+            padding: 0 10px; margin: 18px 0 6px;
+            font-size: 12px; line-height: 1; font-weight: 600; color: #6B7280;
+        }
+
+        :where(html[data-page="quiz"]) .sb-icon-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 8px; color: #6B7280;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        :where(html[data-page="quiz"]) .sb-icon-btn:hover { background: #e5e7eb; color: #111111; }
+        html.dark:where([data-page="quiz"]) .sb-icon-btn:hover { background: #1e2020; color: #fff; }
+
+        /* ================= Account row + menu ================= */
+        :where(html[data-page="quiz"]) .acct-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border-radius: 10px; text-align: left; transition: background-color .15s; }
+        :where(html[data-page="quiz"]) .acct-row:hover,:where(html[data-page="quiz"])  .acct-row[aria-expanded="true"] { background: #e5e7eb; }
+        html.dark:where([data-page="quiz"]) .acct-row:hover, html.dark:where([data-page="quiz"]) .acct-row[aria-expanded="true"] { background: #1e2020; }
+        :where(html[data-page="quiz"]) .acct-avatar { width: 32px; height: 32px; border-radius: 9999px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 13px; font-weight: 600; color: #fff; background: linear-gradient(135deg, #4F46E5, #10b981); }
+        :where(html[data-page="quiz"]) .acct-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        :where(html[data-page="quiz"]) .acct-avatar.lg { width: 40px; height: 40px; font-size: 15px; }
+        :where(html[data-page="quiz"]) .acct-avatar.guest { background: #d1d5db; color: #4b5563; }
+        html.dark:where([data-page="quiz"]) .acct-avatar.guest { background: #292a2a; color: #9ca3af; }
+        :where(html[data-page="quiz"]) .acct-name { font-size: 14px; font-weight: 600; color: #111111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        :where(html[data-page="quiz"]) .acct-sub { font-size: 12px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        html.dark:where([data-page="quiz"]) .acct-name { color: #fff; }
+        html.dark:where([data-page="quiz"]) .acct-sub { color: #9ca3af; }
+        :where(html[data-page="quiz"]) .acct-chev { flex-shrink: 0; color: #9ca3af; }
+        :where(html[data-page="quiz"]) .acct-menu { position: absolute; left: 0; bottom: calc(100% + 8px); width: 284px; z-index: 80; padding: 6px; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; box-shadow: 0 20px 50px -12px rgba(17,17,17,.28); }
+        html.dark:where([data-page="quiz"]) .acct-menu { background: #1e2020; border-color: #292a2a; box-shadow: 0 20px 50px -12px rgba(0,0,0,.7); }
+        :where(html[data-page="quiz"]) .acct-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 38px; padding: 0 10px; border-radius: 10px; font-size: 14px; color: #374151; text-align: left; transition: background-color .15s, color .15s; }
+        :where(html[data-page="quiz"]) .acct-item > svg { width: 18px; height: 18px; flex-shrink: 0; color: #6b7280; }
+        :where(html[data-page="quiz"]) .acct-item:hover { background: #f3f4f6; color: #111111; }
+        html.dark:where([data-page="quiz"]) .acct-item { color: #d1d5db; }
+        html.dark:where([data-page="quiz"]) .acct-item > svg { color: #9ca3af; }
+        html.dark:where([data-page="quiz"]) .acct-item:hover { background: #292a2a; color: #fff; }
+        :where(html[data-page="quiz"]) .acct-item.static:hover { background: transparent; color: inherit; }
+        :where(html[data-page="quiz"]) .acct-item.danger,:where(html[data-page="quiz"])  .acct-item.danger > svg { color: #dc2626; }
+        html.dark:where([data-page="quiz"]) .acct-item.danger, html.dark:where([data-page="quiz"]) .acct-item.danger > svg { color: #f87171; }
+        :where(html[data-page="quiz"]) .acct-sep { height: 1px; margin: 6px 4px; background: #f3f4f6; }
+        html.dark:where([data-page="quiz"]) .acct-sep { background: #292a2a; }
+        :where(html[data-page="quiz"]) .acct-seg { display: inline-flex; padding: 2px; border-radius: 8px; background: #f3f4f6; }
+        html.dark:where([data-page="quiz"]) .acct-seg { background: #121414; }
+        :where(html[data-page="quiz"]) .acct-seg button { height: 26px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; color: #6b7280; }
+        :where(html[data-page="quiz"]) .acct-seg button.on { background: #fff; color: #111111; box-shadow: 0 1px 2px rgba(17,17,17,.12); }
+        html.dark:where([data-page="quiz"]) .acct-seg button { color: #9ca3af; }
+        html.dark:where([data-page="quiz"]) .acct-seg button.on { background: #292a2a; color: #fff; }
+        :where(html[data-page="quiz"]) :is(#sidebar.collapsed, html.sb-collapsed #sidebar) .acct-row { justify-content: center; padding: 6px 0; }
+
+        /* Desktop: collapse to an icon rail */
+        @media (min-width: 768px) {
+            :where(html[data-page="quiz"]) :is(#sidebar.collapsed, html.sb-collapsed #sidebar) { width: 68px; padding-left: 10px; padding-right: 10px; }
+            :where(html[data-page="quiz"]) :is(#sidebar.collapsed, html.sb-collapsed #sidebar) .sb-label,:where(html[data-page="quiz"]) 
+            :is(#sidebar.collapsed, html.sb-collapsed #sidebar) .sb-section { display: none; }
+            :where(html[data-page="quiz"]) :is(#sidebar.collapsed, html.sb-collapsed #sidebar) .sb-item,:where(html[data-page="quiz"]) 
+            :is(#sidebar.collapsed, html.sb-collapsed #sidebar) .sb-new { justify-content: center; padding: 0; }
+            :where(html[data-page="quiz"]) :is(#sidebar.collapsed, html.sb-collapsed #sidebar) #sbHeader { flex-direction: column; gap: 8px; }
+        }
+        /* Mobile: off-canvas drawer */
+        @media (max-width: 767px) {
+            :where(html[data-page="quiz"]) #sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 70; width: 280px; transform: translateX(-100%); box-shadow: none; }
+            :where(html[data-page="quiz"]) #sidebar.open { transform: translateX(0); box-shadow: 0 0 60px rgba(0, 0, 0, 0.35); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            :where(html[data-page="quiz"]) #sidebar { transition: none; }
+            :where(html[data-page="quiz"]) .hero-icon { animation: none; }
+        }
+        /* ================= Library filters ================= */
+        :where(html[data-page="quiz"]) .lib-filter { height: 32px; padding: 0 12px; border-radius: 9999px; border: 1px solid #E5E7EB; background: #fff; font-size: 13px; font-weight: 500; color: #4B5563; transition: all .15s; }
+        :where(html[data-page="quiz"]) .lib-filter:hover { border-color: rgba(79,70,229,.45); color: #4F46E5; }
+        :where(html[data-page="quiz"]) .lib-filter.active { background: #4F46E5; border-color: #4F46E5; color: #fff; }
+        html.dark:where([data-page="quiz"]) .lib-filter { background: #1e2020; border-color: #292a2a; color: #d1d5db; }
+        html.dark:where([data-page="quiz"]) .lib-filter.active { background: #4F46E5; border-color: #4F46E5; color: #fff; }
+
+        /* ================= Mode tabs (folder tabs on the input box) ================= */
+        :where(html[data-page="quiz"]) #modePills {
+            display: flex; align-items: flex-end; gap: 4px; padding: 0 0 0 14px;
+            overflow-x: auto; scrollbar-width: none; position: relative; z-index: 1;
+        }
+        :where(html[data-page="quiz"]) #modePills::-webkit-scrollbar { display: none; }
+        :where(html[data-page="quiz"]) .mode-pill {
+            position: relative; flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px;
+            height: 42px; padding: 0 18px; margin-bottom: -2px;
+            border-radius: 14px 14px 0 0; border: 2px solid transparent; border-bottom: 0;
+            background: rgba(243,244,246,.85); color: #6B7280; font-size: 14px; font-weight: 500;
+            transition: background .15s ease, color .15s ease;
+        }
+        :where(html[data-page="quiz"]) .mode-pill svg { width: 16px; height: 16px; }
+        :where(html[data-page="quiz"]) .mode-pill:hover { background: #F3F4F6; color: #111111; }
+        :where(html[data-page="quiz"]) .mode-pill.active { background: #fff; color: #4F46E5; border-color: #4F46E5; font-weight: 600; padding-bottom: 2px; }
+        :where(html[data-page="quiz"]) .mode-pill.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 4px; background: #fff; }
+        html.dark:where([data-page="quiz"]) .mode-pill { background: rgba(30,32,32,.7); color: #9ca3af; }
+        html.dark:where([data-page="quiz"]) .mode-pill:hover { background: #292a2a; color: #fff; }
+        html.dark:where([data-page="quiz"]) .mode-pill.active { background: #1e2020; color: #c7d2fe; border-color: #4F46E5; }
+        html.dark:where([data-page="quiz"]) .mode-pill.active::after { background: #1e2020; }
+        :where(html[data-page="quiz"]) #promptCard { position: relative; z-index: 0; }
+
+        /* ================= AI status pill ================= */
+        :where(html[data-page="quiz"]) .ai-status-pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            height: 30px; padding: 0 12px 0 4px; border-radius: 9999px;
+            background: linear-gradient(#fff, #fff) padding-box,
+                        linear-gradient(120deg, rgba(79,70,229,.55), rgba(16,185,129,.55)) border-box;
+            border: 1px solid transparent;
+            box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 6px 16px -10px rgba(79,70,229,.45);
+            font-size: 12px; font-weight: 600; color: #111111; white-space: nowrap; cursor: default;
+            transition: box-shadow .2s ease, transform .2s ease;
+        }
+        html.dark:where([data-page="quiz"]) .ai-status-pill {
+            background: linear-gradient(#1e2020, #1e2020) padding-box,
+                        linear-gradient(120deg, rgba(129,140,248,.6), rgba(52,211,153,.5)) border-box;
+            color: #fff; box-shadow: 0 6px 18px -10px rgba(99,102,241,.6);
+        }
+        :where(html[data-page="quiz"]) .ai-status:hover .ai-status-pill,:where(html[data-page="quiz"])  .ai-status:focus .ai-status-pill { box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 8px 22px -8px rgba(79,70,229,.55); }
+        :where(html[data-page="quiz"]) .ai-status:focus { outline: none; }
+        :where(html[data-page="quiz"]) .ai-status-icon {
+            position: relative; display: inline-flex; align-items: center; justify-content: center;
+            width: 22px; height: 22px; border-radius: 9999px; color: #fff;
+            background: linear-gradient(135deg, #4F46E5, #10b981);
+        }
+        :where(html[data-page="quiz"]) .ai-status-icon::after {
+            content: ''; position: absolute; right: -1px; bottom: -1px; width: 7px; height: 7px; border-radius: 9999px;
+            background: #10b981; border: 1.5px solid #fff; animation: ai-breathe 2.4s ease-in-out infinite;
+        }
+        html.dark:where([data-page="quiz"]) .ai-status-icon::after { border-color: #1e2020; }
+        @keyframes ai-breathe { 0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.55); } 50% { box-shadow: 0 0 0 4px rgba(16,185,129,0); } }
+        :where(html[data-page="quiz"]) .ai-status-divider { width: 1px; height: 14px; background: #E5E7EB; }
+        html.dark:where([data-page="quiz"]) .ai-status-divider { background: #333535; }
+        :where(html[data-page="quiz"]) .ai-status-fallback { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; color: #6B7280; }
+        html.dark:where([data-page="quiz"]) .ai-status-fallback { color: #9ca3af; }
+        :where(html[data-page="quiz"]) .ai-status-tip {
+            position: absolute; left: 0; top: calc(100% + 10px); z-index: 40; width: 260px; padding: 12px 14px;
+            border-radius: 14px; background: #fff; border: 1px solid #F3F4F6;
+            box-shadow: 0 18px 40px -12px rgba(17,17,17,.25);
+            opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .15s ease, transform .15s ease;
+        }
+        html.dark:where([data-page="quiz"]) .ai-status-tip { background: #1e2020; border-color: #292a2a; }
+        :where(html[data-page="quiz"]) .ai-status:hover .ai-status-tip,:where(html[data-page="quiz"])  .ai-status:focus .ai-status-tip { opacity: 1; transform: translateY(0); }
+        @media (prefers-reduced-motion: reduce) { :where(html[data-page="quiz"]) .ai-status-icon::after { animation: none; } }
+
+        /* ================= Flashcards study page ================= */
+        :where(html[data-page="quiz"]) .fc-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 12px;
+            border-radius: 8px; border: 1px solid #E5E7EB; background: #fff; color: #374151; font-size: 13px; font-weight: 500;
+            transition: border-color .15s ease, color .15s ease, background .15s ease;
+        }
+        :where(html[data-page="quiz"]) .fc-btn:hover { border-color: #A5B4FC; color: #4F46E5; }
+        :where(html[data-page="quiz"]) .fc-btn svg { width: 15px; height: 15px; }
+        :where(html[data-page="quiz"]) .fc-btn.primary { background: #4F46E5; border-color: #4F46E5; color: #fff; }
+        :where(html[data-page="quiz"]) .fc-btn.primary:hover { background: #4338CA; color: #fff; }
+        html.dark:where([data-page="quiz"]) .fc-btn { background: #1e2020; border-color: #292a2a; color: #d1d5db; }
+        html.dark:where([data-page="quiz"]) .fc-btn:hover { border-color: #4F46E5; color: #c7d2fe; }
+        html.dark:where([data-page="quiz"]) .fc-btn.primary { background: #4F46E5; border-color: #4F46E5; color: #fff; }
+
+        :where(html[data-page="quiz"]) .fc-meta-chip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 8px; background: #F3F4F6; color: #4B5563; font-size: 12px; font-weight: 500; }
+        :where(html[data-page="quiz"]) .fc-meta-chip svg { width: 13px; height: 13px; }
+        html.dark:where([data-page="quiz"]) .fc-meta-chip { background: #1e2020; color: #9ca3af; }
+        :where(html[data-page="quiz"]) .fc-ran { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px 0 4px; border-radius: 8px; font-size: 12px; font-weight: 600;
+            background: linear-gradient(#fff,#fff) padding-box, linear-gradient(120deg, rgba(79,70,229,.55), rgba(16,185,129,.55)) border-box; border: 1px solid transparent; color: #111; }
+        :where(html[data-page="quiz"]) .fc-ran .ic { width: 18px; height: 18px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(135deg,#4F46E5,#10b981); }
+        :where(html[data-page="quiz"]) .fc-ran .ic svg { width: 11px; height: 11px; }
+        html.dark:where([data-page="quiz"]) .fc-ran { background: linear-gradient(#1e2020,#1e2020) padding-box, linear-gradient(120deg, rgba(129,140,248,.6), rgba(52,211,153,.5)) border-box; color: #fff; }
+
+        :where(html[data-page="quiz"]) .fc-progress { height: 6px; border-radius: 9999px; background: #E5E7EB; overflow: hidden; }
+        :where(html[data-page="quiz"]) .fc-progress > span { display: block; height: 100%; background: #4F46E5; border-radius: inherit; transition: width .3s ease; }
+        html.dark:where([data-page="quiz"]) .fc-progress { background: #292a2a; }
+
+        /* The card: 3D flip */
+        :where(html[data-page="quiz"]) .fc-stage { perspective: 1400px; }
+        :where(html[data-page="quiz"]) .fc-card { position: relative; width: 100%; height: clamp(220px, calc(100vh - 380px), 340px); cursor: pointer; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.7,.2,1); outline: none; }
+        :where(html[data-page="quiz"]) .fc-card.flipped { transform: rotateY(180deg); }
+        :where(html[data-page="quiz"]) .fc-face {
+            position: absolute; inset: 0; display: flex; flex-direction: column; padding: 20px 24px;
+            border-radius: 16px; background: #fff; border: 1px solid #E5E7EB; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+            box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 20px 40px -24px rgba(79,70,229,.35);
+        }
+        :where(html[data-page="quiz"]) .fc-face.back { transform: rotateY(180deg); border-color: #C7D2FE; }
+        :where(html[data-page="quiz"]) .fc-card:focus-visible .fc-face { border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79,70,229,.25); }
+        html.dark:where([data-page="quiz"]) .fc-face { background: #1e2020; border-color: #292a2a; box-shadow: 0 20px 40px -24px rgba(0,0,0,.6); }
+        html.dark:where([data-page="quiz"]) .fc-face.back { border-color: rgba(129,140,248,.35); }
+        :where(html[data-page="quiz"]) .fc-label { font-size: 12.5px; font-weight: 600; color: #9CA3AF; }
+        :where(html[data-page="quiz"]) .fc-face.back .fc-label { color: #4F46E5; }
+        html.dark:where([data-page="quiz"]) .fc-face.back .fc-label { color: #a5b4fc; }
+        :where(html[data-page="quiz"]) .fc-text { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; overflow-y: auto; padding: 8px 4px; color: #111827; }
+        :where(html[data-page="quiz"]) .fc-face.front .fc-text { font-size: 28px; font-weight: 600; line-height: 1.25; }
+        :where(html[data-page="quiz"]) .fc-face.back .fc-text { font-size: 18px; line-height: 1.55; }
+        html.dark:where([data-page="quiz"]) .fc-text { color: #fff; }
+        :where(html[data-page="quiz"]) .fc-hint { font-size: 12px; color: #9CA3AF; text-align: center; }
+        :where(html[data-page="quiz"]) .fc-hint kbd { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 1px 5px; border-radius: 4px; border: 1px solid #E5E7EB; }
+        html.dark:where([data-page="quiz"]) .fc-hint kbd { border-color: #333535; }
+        @media (max-width: 639px) {
+            :where(html[data-page="quiz"]) .fc-card { height: clamp(220px, calc(100vh - 400px), 300px); }
+            :where(html[data-page="quiz"]) .fc-face.front .fc-text { font-size: 22px; }
+            :where(html[data-page="quiz"]) .fc-face.back .fc-text { font-size: 16px; }
+        }
+        @media (prefers-reduced-motion: reduce) { :where(html[data-page="quiz"]) .fc-card { transition: none; } }
+
+        :where(html[data-page="quiz"]) .fc-rate { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; border: 1px solid; transition: background .15s ease; }
+        :where(html[data-page="quiz"]) .fc-rate svg { width: 16px; height: 16px; }
+        :where(html[data-page="quiz"]) .fc-rate.learning { color: #B45309; border-color: #FCD34D; background: #FFFBEB; }
+        :where(html[data-page="quiz"]) .fc-rate.learning:hover { background: #FEF3C7; }
+        :where(html[data-page="quiz"]) .fc-rate.know { color: #047857; border-color: #6EE7B7; background: #ECFDF5; }
+        :where(html[data-page="quiz"]) .fc-rate.know:hover { background: #D1FAE5; }
+        html.dark:where([data-page="quiz"]) .fc-rate.learning { color: #fcd34d; border-color: rgba(252,211,77,.35); background: rgba(252,211,77,.08); }
+        html.dark:where([data-page="quiz"]) .fc-rate.know { color: #6ee7b7; border-color: rgba(110,231,183,.35); background: rgba(110,231,183,.08); }
+        :where(html[data-page="quiz"]) .fc-rate kbd { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; opacity: .6; }
+        :where(html[data-page="quiz"]) .fc-nav { width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #E5E7EB; background: #fff; color: #374151; }
+        :where(html[data-page="quiz"]) .fc-nav:hover:not(:disabled) { border-color: #A5B4FC; color: #4F46E5; }
+        :where(html[data-page="quiz"]) .fc-nav:disabled { opacity: .35; cursor: default; }
+        html.dark:where([data-page="quiz"]) .fc-nav { background: #1e2020; border-color: #292a2a; color: #d1d5db; }
+        @media (max-width: 400px) { :where(html[data-page="quiz"]) .fc-rate { padding: 0 11px; font-size: 13px; } }
+
+        :where(html[data-page="quiz"]) .fc-list-item { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; padding: 14px 16px; border-bottom: 1px solid #F3F4F6; font-size: 14px; }
+        :where(html[data-page="quiz"]) .fc-list-item:last-child { border-bottom: 0; }
+        html.dark:where([data-page="quiz"]) .fc-list-item { border-color: #292a2a; }
+        :where(html[data-page="quiz"]) .fc-dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; margin-right: 8px; vertical-align: middle; background: #D1D5DB; }
+        html.dark:where([data-page="quiz"]) .fc-dot { background: #4b5563; }
+        :where(html[data-page="quiz"]) .fc-dot.know, html.dark:where([data-page="quiz"]) .fc-dot.know { background: #10B981; } :where(html[data-page="quiz"]) .fc-dot.learning, html.dark:where([data-page="quiz"]) .fc-dot.learning { background: #F59E0B; }  /* html.dark keeps the status colour over the grey dark-mode default */
+        /* Study toolbar: counts | numbered circles | ‹ n / total ›, all in one bar (replaces the long progress bar).
+           Circle states: plain = not reached, solid blue = done, blue ring = where you are. */
+        :where(html[data-page="quiz"]) .fc-tb { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr); align-items: center; gap: 12px;
+                 min-height: 52px; padding: 6px; border: 1px solid #E5E7EB; border-radius: 14px; background: #fff; }
+        html.dark:where([data-page="quiz"]) .fc-tb { background: #1e2020; border-color: #292a2a; }
+        :where(html[data-page="quiz"]) .fc-tb-stats { display: flex; align-items: center; gap: 14px; padding-left: 8px; font-size: 13px; color: #6B7280; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        html.dark:where([data-page="quiz"]) .fc-tb-stats { color: #9ca3af; }
+        :where(html[data-page="quiz"]) .fc-tb-stats .fc-dot { margin-right: 6px; }
+        :where(html[data-page="quiz"]) .fc-tb-step { justify-self: end; display: flex; align-items: center; gap: 2px; padding-left: 10px; border-left: 1px solid #E5E7EB; }
+        html.dark:where([data-page="quiz"]) .fc-tb-step { border-color: #292a2a; }
+        :where(html[data-page="quiz"]) .fc-tb-pos { min-width: 52px; text-align: center; font-size: 13px; font-weight: 600; color: #111111; font-variant-numeric: tabular-nums; }
+        html.dark:where([data-page="quiz"]) .fc-tb-pos { color: #fff; }
+        :where(html[data-page="quiz"]) .fc-tb-arrow { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: #4B5563; transition: background-color .15s, color .15s; }
+        :where(html[data-page="quiz"]) .fc-tb-arrow:hover:not(:disabled) { background: #F3F4F6; color: #111111; }
+        :where(html[data-page="quiz"]) .fc-tb-arrow:disabled { color: #D1D5DB; cursor: default; }
+        :where(html[data-page="quiz"]) .fc-tb-arrow svg { width: 16px; height: 16px; }
+        html.dark:where([data-page="quiz"]) .fc-tb-arrow { color: #9ca3af; }
+        html.dark:where([data-page="quiz"]) .fc-tb-arrow:hover:not(:disabled) { background: #292a2a; color: #fff; }
+        html.dark:where([data-page="quiz"]) .fc-tb-arrow:disabled { color: #4b5563; }
+        :where(html[data-page="quiz"]) .fc-tb-arrow:focus-visible,:where(html[data-page="quiz"])  .jump button:focus-visible { outline: 2px solid #4F46E5; outline-offset: 2px; }
+
+        :where(html[data-page="quiz"]) .jump { display: flex; gap: 6px; overflow-x: auto; padding: 4px; scrollbar-width: none; }
+        :where(html[data-page="quiz"]) .jump::-webkit-scrollbar { display: none; }
+        :where(html[data-page="quiz"]) .jump > :first-child { margin-left: auto; } :where(html[data-page="quiz"]) .jump > :last-child { margin-right: auto; }  /* centred, never clipped on the left */
+        :where(html[data-page="quiz"]) .jump button { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9999px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+                       color: #6B7280; background: #F3F4F6; transition: background-color .15s, color .15s, box-shadow .15s; }
+        :where(html[data-page="quiz"]) .jump button:hover { background: #E5E7EB; color: #111111; }
+        :where(html[data-page="quiz"]) .jump button.done { background: #4F46E5; color: #fff; }
+        :where(html[data-page="quiz"]) .jump button.done:hover { background: #4338CA; }
+        :where(html[data-page="quiz"]) .jump button.on { background: #fff; color: #4F46E5; box-shadow: inset 0 0 0 2px #4F46E5; }
+        :where(html[data-page="quiz"]) .jump button.on.done { background: #4F46E5; color: #fff; box-shadow: inset 0 0 0 2px #4F46E5, inset 0 0 0 4px #fff; }
+        html.dark:where([data-page="quiz"]) .jump button { background: #292a2a; color: #9ca3af; }
+        html.dark:where([data-page="quiz"]) .jump button:hover { background: #3a3c3c; color: #fff; }
+        html.dark:where([data-page="quiz"]) .jump button.done { background: #4F46E5; color: #fff; }
+        html.dark:where([data-page="quiz"]) .jump button.on { background: #1e2020; color: #a5b4fc; box-shadow: inset 0 0 0 2px #6366F1; }
+        html.dark:where([data-page="quiz"]) .jump button.on.done { background: #4F46E5; color: #fff; box-shadow: inset 0 0 0 2px #4F46E5, inset 0 0 0 4px #1e2020; }
+
+        /* Status dot on a done circle: green = known / right, amber = still learning, red = wrong.
+           The ring in the bar colour keeps it readable on the blue. */
+        :where(html[data-page="quiz"]) .jump button { position: relative; }
+        :where(html[data-page="quiz"]) .jump button::after { content: ""; position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 9999px; box-shadow: 0 0 0 2px #fff; display: none; }
+        html.dark:where([data-page="quiz"]) .jump button::after { box-shadow: 0 0 0 2px #1e2020; }
+        :where(html[data-page="quiz"]) .jump button.know::after,:where(html[data-page="quiz"])  .jump button.right::after { display: block; background: #10B981; }
+        :where(html[data-page="quiz"]) .jump button.learning::after { display: block; background: #F59E0B; }
+        :where(html[data-page="quiz"]) .jump button.wrong::after { display: block; background: #EF4444; }
+        /* Phones: circles fill the top row of the bar, counts and ‹ n / total › underneath */
+        @media (max-width: 639px) {
+            :where(html[data-page="quiz"]) .fc-tb { grid-template-columns: 1fr auto; padding: 6px; row-gap: 4px; }
+            :where(html[data-page="quiz"]) .fc-tb .jump { grid-column: 1 / -1; grid-row: 1; gap: 4px; }
+            :where(html[data-page="quiz"]) .fc-tb .jump button { flex: 1 0 28px; width: auto; max-width: 40px; height: 30px; }
+        }
+        @media (max-width: 639px) { :where(html[data-page="quiz"]) .fc-list-item { grid-template-columns: 1fr; gap: 4px; } }
+
+        :where(html[data-page="quiz"]) .fc-skel { border-radius: 8px; background: linear-gradient(90deg, #F3F4F6 25%, #E5E7EB 50%, #F3F4F6 75%); background-size: 200% 100%; animation: fc-shimmer 1.2s infinite; }
+        html.dark:where([data-page="quiz"]) .fc-skel { background: linear-gradient(90deg, #1e2020 25%, #292a2a 50%, #1e2020 75%); background-size: 200% 100%; }
+        @keyframes fc-shimmer { to { background-position: -200% 0; } }
+
+        /* ================= Quiz page ================= */
+        :where(html[data-page="quiz"]) .qz-card { border-radius: 16px; background: #fff; border: 1px solid #E5E7EB; padding: 24px; box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 20px 40px -28px rgba(79,70,229,.35); }
+        html.dark:where([data-page="quiz"]) .qz-card { background: #1e2020; border-color: #292a2a; box-shadow: 0 20px 40px -28px rgba(0,0,0,.6); }
+        :where(html[data-page="quiz"]) .qz-q { font-family: var(--font-serif); font-size: 21px; font-weight: 500; line-height: 1.4; color: #111827; }
+        html.dark:where([data-page="quiz"]) .qz-q { color: #fff; }
+        @media (max-width: 639px) { :where(html[data-page="quiz"]) .qz-card { padding: 18px; } :where(html[data-page="quiz"]) .qz-q { font-size: 17px; } }
+
+        :where(html[data-page="quiz"]) .qz-opt {
+            width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left;
+            border-radius: 12px; border: 1.5px solid #E5E7EB; background: #fff; color: #111827; font-size: 15px;
+            transition: border-color .15s ease, background .15s ease;
+        }
+        :where(html[data-page="quiz"]) .qz-opt:hover:not(:disabled) { border-color: #4F46E5; background: #F9FAFB; }
+        :where(html[data-page="quiz"]) .qz-opt:disabled { cursor: default; }
+        :where(html[data-page="quiz"]) .qz-key { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; background: #F3F4F6; color: #4B5563; }
+        :where(html[data-page="quiz"]) .qz-opt .qz-mark { margin-left: auto; flex-shrink: 0; width: 20px; height: 20px; display: none; }
+        :where(html[data-page="quiz"]) .qz-opt.correct { border-color: #10B981; background: #ECFDF5; }
+        :where(html[data-page="quiz"]) .qz-opt.correct .qz-key { background: #10B981; color: #fff; }
+        :where(html[data-page="quiz"]) .qz-opt.correct .qz-mark.ok { display: block; color: #059669; }
+        :where(html[data-page="quiz"]) .qz-opt.wrong { border-color: #EF4444; background: #FEF2F2; }
+        :where(html[data-page="quiz"]) .qz-opt.wrong .qz-key { background: #EF4444; color: #fff; }
+        :where(html[data-page="quiz"]) .qz-opt.wrong .qz-mark.no { display: block; color: #DC2626; }
+        :where(html[data-page="quiz"]) .qz-opt.dim { opacity: .55; }
+        html.dark:where([data-page="quiz"]) .qz-opt { background: #121414; border-color: #292a2a; color: #e5e7eb; }
+        html.dark:where([data-page="quiz"]) .qz-opt:hover:not(:disabled) { border-color: #6366F1; background: rgba(255,255,255,.03); }
+        html.dark:where([data-page="quiz"]) .qz-key { background: #292a2a; color: #d1d5db; }
+        html.dark:where([data-page="quiz"]) .qz-opt.correct { border-color: rgba(16,185,129,.7); background: rgba(16,185,129,.1); }
+        html.dark:where([data-page="quiz"]) .qz-opt.wrong { border-color: rgba(239,68,68,.7); background: rgba(239,68,68,.1); }
+        html.dark:where([data-page="quiz"]) .qz-opt.correct .qz-mark.ok { color: #6ee7b7; }
+        /* Check later: your pick, not marked yet (change it until you submit) */
+        :where(html[data-page="quiz"]) .qz-opt.picked { border-color: #4F46E5; }
+        :where(html[data-page="quiz"]) .qz-opt.picked .qz-key { background: #4F46E5; color: #fff; }
+        html.dark:where([data-page="quiz"]) .qz-opt.picked { border-color: #6366F1; }
+        /* Check now / Check later switch */
+        :where(html[data-page="quiz"]) .qz-mode { display: inline-flex; height: 36px; padding: 3px; gap: 2px; border-radius: 8px; border: 1px solid #E5E7EB; background: #fff; }
+        :where(html[data-page="quiz"]) .qz-mode button { padding: 0 10px; border-radius: 6px; font-size: 13px; font-weight: 500; color: #6B7280; white-space: nowrap; transition: background-color .15s, color .15s; }
+        :where(html[data-page="quiz"]) .qz-mode button:hover { color: #111111; }
+        :where(html[data-page="quiz"]) .qz-mode button[aria-checked="true"] { background: #111111; color: #fff; }
+        :where(html[data-page="quiz"]) .qz-mode button:focus-visible { outline: 2px solid #4F46E5; outline-offset: 1px; }
+        html.dark:where([data-page="quiz"]) .qz-mode { background: #1e2020; border-color: #292a2a; }
+        html.dark:where([data-page="quiz"]) .qz-mode button { color: #9ca3af; }
+        html.dark:where([data-page="quiz"]) .qz-mode button:hover { color: #fff; }
+        html.dark:where([data-page="quiz"]) .qz-mode button[aria-checked="true"] { background: #fff; color: #111111; }
+        html.dark:where([data-page="quiz"]) .qz-opt.wrong .qz-mark.no { color: #fca5a5; }
+        /* Read aloud: speaker beside the question and on each answer; solid blue while it speaks */
+        :where(html[data-page="quiz"]) .qz-q-row { display: flex; align-items: flex-start; gap: 12px; }
+        :where(html[data-page="quiz"]) .qz-q-row .qz-q { flex: 1; min-width: 0; }
+        :where(html[data-page="quiz"]) .qz-q-row .qz-speak { margin: -2px -6px 0 0; }
+        :where(html[data-page="quiz"]) .qz-opt-wrap { position: relative; display: flex; }
+        :where(html[data-page="quiz"]) .qz-opt-wrap .qz-opt { padding-right: 50px; }
+        :where(html[data-page="quiz"]) .qz-opt-wrap .qz-speak { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
+        :where(html[data-page="quiz"]) .qz-speak { flex-shrink: 0; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; color: #6B7280; transition: background-color .15s, color .15s; }
+        :where(html[data-page="quiz"]) .qz-speak[hidden] { display: none; }
+        :where(html[data-page="quiz"]) .qz-speak svg { width: 18px; height: 18px; }
+        :where(html[data-page="quiz"]) .qz-speak:hover { background: #F3F4F6; color: #111111; }
+        :where(html[data-page="quiz"]) .qz-speak.on,:where(html[data-page="quiz"])  .qz-speak.on:hover { background: #4F46E5; color: #fff; }
+        :where(html[data-page="quiz"]) .qz-speak:focus-visible { outline: 2px solid #4F46E5; outline-offset: 2px; }
+        html.dark:where([data-page="quiz"]) .qz-speak { color: #9ca3af; }
+        html.dark:where([data-page="quiz"]) .qz-speak:hover { background: #292a2a; color: #fff; }
+        html.dark:where([data-page="quiz"]) .qz-speak.on, html.dark:where([data-page="quiz"]) .qz-speak.on:hover { background: #4F46E5; color: #fff; }
+
+        /* Speaking: icon turns into bouncing sound bars, with a soft pulse around the button */
+        :where(html[data-page="quiz"]) .qz-speak .spk-eq { display: none; align-items: center; gap: 2px; height: 14px; }
+        :where(html[data-page="quiz"]) .qz-speak.on svg { display: none; }
+        :where(html[data-page="quiz"]) .qz-speak.on .spk-eq { display: inline-flex; }
+        :where(html[data-page="quiz"]) .qz-speak.on { animation: spk-pulse 1.6s ease-out infinite; }
+        :where(html[data-page="quiz"]) .spk-eq i { display: block; width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform: scaleY(.35); animation: spk-bar .9s ease-in-out infinite; }
+        :where(html[data-page="quiz"]) .spk-eq i:nth-child(2) { animation-delay: -.45s; }
+        :where(html[data-page="quiz"]) .spk-eq i:nth-child(3) { animation-delay: -.2s; }
+        :where(html[data-page="quiz"]) .spk-eq i:nth-child(4) { animation-delay: -.65s; }
+        @keyframes spk-bar { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+        @keyframes spk-pulse { 0% { box-shadow: 0 0 0 0 rgba(79,70,229,.45); } 100% { box-shadow: 0 0 0 8px rgba(79,70,229,0); } }
+        @media (prefers-reduced-motion: reduce) {
+            :where(html[data-page="quiz"]) .qz-speak.on { animation: none; }
+            :where(html[data-page="quiz"]) .spk-eq i { animation: none; } :where(html[data-page="quiz"]) .spk-eq i:nth-child(2) { transform: scaleY(.8); } :where(html[data-page="quiz"]) .spk-eq i:nth-child(3) { transform: scaleY(1); } :where(html[data-page="quiz"]) .spk-eq i:nth-child(4) { transform: scaleY(.55); }
+        }
+        :where(html[data-page="quiz"]) .qz-feedback { border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.55; }
+        :where(html[data-page="quiz"]) .qz-feedback.ok { background: #ECFDF5; color: #065F46; }
+        :where(html[data-page="quiz"]) .qz-feedback.no { background: #FEF2F2; color: #7F1D1D; }
+        html.dark:where([data-page="quiz"]) .qz-feedback.ok { background: rgba(16,185,129,.1); color: #a7f3d0; }
+        html.dark:where([data-page="quiz"]) .qz-feedback.no { background: rgba(239,68,68,.1); color: #fecaca; }
+        :where(html[data-page="quiz"]) .qz-explain { border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.6; background: #F9FAFB; border: 1px solid #E5E7EB; color: #1F2937; }
+        html.dark:where([data-page="quiz"]) .qz-explain { background: rgba(255,255,255,.03); border-color: #292a2a; color: #e5e7eb; }
+        :where(html[data-page="quiz"]) .qz-explain-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: #374151; }
+        html.dark:where([data-page="quiz"]) .qz-explain-tag { color: #e5e7eb; }
+        :where(html[data-page="quiz"]) .qz-explain-tag svg { width: 13px; height: 13px; }
+
+        :where(html[data-page="quiz"]) .qz-score { position: relative; width: 132px; height: 132px; }
+        :where(html[data-page="quiz"]) .qz-score svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        :where(html[data-page="quiz"]) .qz-score .track { stroke: #E5E7EB; }
+        html.dark:where([data-page="quiz"]) .qz-score .track { stroke: #292a2a; }
+        :where(html[data-page="quiz"]) .qz-score .val { stroke: #4F46E5; stroke-linecap: round; transition: stroke-dashoffset .8s ease; }
+        :where(html[data-page="quiz"]) .qz-score-num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+        /* Results: strengths / focus areas / keep learning */
+        :where(html[data-page="quiz"]) .qz-next-card.qz-static { cursor: default; }
+        :where(html[data-page="quiz"]) .qz-next-card.qz-static:hover { border-color: #E5E7EB; box-shadow: none; }
+        html.dark:where([data-page="quiz"]) .qz-next-card.qz-static:hover { border-color: #292a2a; }
+        :where(html[data-page="quiz"]) .qz-next-ic.ok { background: #ECFDF5; color: #059669; }
+        :where(html[data-page="quiz"]) .qz-next-ic.no { background: #FFFBEB; color: #D97706; }
+        html.dark:where([data-page="quiz"]) .qz-next-ic.ok { background: rgba(16,185,129,.12); color: #6ee7b7; }
+        html.dark:where([data-page="quiz"]) .qz-next-ic.no { background: rgba(245,158,11,.12); color: #fcd34d; }
+        :where(html[data-page="quiz"]) .qz-scope { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: #F3F4F6; }
+        :where(html[data-page="quiz"]) .qz-scope button { height: 30px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 500; color: #6B7280; }
+        :where(html[data-page="quiz"]) .qz-scope button.active { background: #fff; color: #4F46E5; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+        :where(html[data-page="quiz"]) .qz-scope button:disabled { opacity: .45; cursor: default; }
+        html.dark:where([data-page="quiz"]) .qz-scope { background: #1e2020; }
+        html.dark:where([data-page="quiz"]) .qz-scope button { color: #9ca3af; }
+        html.dark:where([data-page="quiz"]) .qz-scope button.active { background: #292a2a; color: #c7d2fe; box-shadow: none; }
+        :where(html[data-page="quiz"]) .qz-next-card {
+            display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; text-align: left;
+            border-radius: 14px; border: 1px solid #E5E7EB; background: #fff; transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        :where(html[data-page="quiz"]) .qz-next-card:hover { border-color: #A5B4FC; box-shadow: 0 10px 30px -18px rgba(79,70,229,.45); }
+        html.dark:where([data-page="quiz"]) .qz-next-card { background: #1e2020; border-color: #292a2a; }
+        html.dark:where([data-page="quiz"]) .qz-next-card:hover { border-color: #4F46E5; }
+        :where(html[data-page="quiz"]) .qz-next-ic { flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: #4F46E5; color: #fff; }
+        :where(html[data-page="quiz"]) .qz-next-ic svg { width: 22px; height: 22px; }
+        html.dark:where([data-page="quiz"]) .qz-next-ic { background: #4F46E5; color: #fff; }
+        :where(html[data-page="quiz"]) .qz-next-k { display: block; font-size: 12.5px; font-weight: 600; color: #9CA3AF; }
+        :where(html[data-page="quiz"]) .qz-next-t { display: block; font-size: 15px; font-weight: 700; color: #111827; }
+        html.dark:where([data-page="quiz"]) .qz-next-t { color: #fff; }
+        :where(html[data-page="quiz"]) .qz-next-d { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; color: #6B7280; }
+        html.dark:where([data-page="quiz"]) .qz-next-d { color: #9ca3af; }
+        :where(html[data-page="quiz"]) .qz-next-arrow { margin-left: auto; flex-shrink: 0; width: 18px; height: 18px; color: #9CA3AF; }
+        :where(html[data-page="quiz"]) .qz-next-card:hover .qz-next-arrow { color: #4F46E5; }
+
+        :where(html[data-page="quiz"]) .qz-review { padding: 16px; border-bottom: 1px solid #F3F4F6; font-size: 14px; }
+        :where(html[data-page="quiz"]) .qz-review:last-child { border-bottom: 0; }
+        html.dark:where([data-page="quiz"]) .qz-review { border-color: #292a2a; }
+        :where(html[data-page="quiz"]) .qz-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+        :where(html[data-page="quiz"]) .qz-pill.ok { background: #ECFDF5; color: #047857; }
+        :where(html[data-page="quiz"]) .qz-pill.no { background: #FEF2F2; color: #B91C1C; }
+        html.dark:where([data-page="quiz"]) .qz-pill.ok { background: rgba(16,185,129,.12); color: #6ee7b7; }
+        html.dark:where([data-page="quiz"]) .qz-pill.no { background: rgba(239,68,68,.12); color: #fca5a5; }
+    

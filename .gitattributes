@@ -1,0 +1,8 @@
+# Store text with LF endings in the repository, whatever the editor uses
+* text=auto eol=lf
+
+# Binary assets: never touch their bytes
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

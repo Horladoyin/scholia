@@ -1,0 +1,158 @@
+# Scholia
+
+**Study with AI that runs on your own computer.** Type a topic or paste your notes, and Scholia writes you a lesson, a summary, a quiz or a set of flashcards. Gemini Nano does the work inside Chrome when it can, and Gemini in the cloud steps in when it can't, through Firebase AI Logic hybrid inference.
+
+- **Live app:** https://scholia-study-de33c.web.app
+- **Demo video:** _YouTube link_
+- **Built for:** #BuildHybridAI 2026, Web (Chrome) category
+
+## Why Scholia
+
+Students revise in places with patchy internet, on notes they would rather keep to themselves, and often without money for a paid AI plan. Most AI study tools need all three: a connection, a copy of your notes on someone's server and a subscription.
+
+Scholia turns that around. When Chrome's built-in model is ready, a lesson, quiz or deck is written on the student's own machine: it costs nothing per request, works offline and the notes never go to an AI service. When the device can't do it (an older laptop, another browser, a language Gemini Nano doesn't write yet), the same request quietly runs in the cloud instead, and the app says so. The student always gets an answer and always knows where it came from.
+
+## What it does
+
+| Tool | What you get |
+|---|---|
+| **Learn** | A course page, not a chat: a roadmap of topics, each written as a short lesson when you open it. Parts explain key terms first, then how and why, with worked steps, tables, code, a diagram (flowcharts, graphs, molecules) and a check question. |
+| **Summary** | Short, medium or detailed, as paragraphs or bullet points. |
+| **Quiz** | 5 to 20 questions at three difficulty levels, marked as you go. |
+| **Flashcards** | 10 to 30 cards to flip, shuffle and study. |
+| **Library** | Everything you made, saved in the browser and synced to your account, so it opens offline and on your other devices. Every item has its own link. |
+| **Study chat** | Ask follow-up questions about any lesson, summary, quiz or deck. |
+
+Also: maths typeset with KaTeX, read-aloud with a Gemini TTS voice, light and dark themes, and an installable app (PWA) that opens offline.
+
+## How it uses Firebase AI Logic
+
+All four tools and the study chat go through one module, [`src/lib/ai/hybrid.ts`](src/lib/ai/hybrid.ts). It imports `firebase/ai`, creates the model with `getGenerativeModel(ai, { mode, onDeviceParams, inCloudParams })` and calls it at runtime with `generateContentStream` / `generateContent`. Each answer reports `inferenceSource`, which the app shows as "On-device" or "Cloud".
+
+| Where it runs | Inference mode | When |
+|---|---|---|
+| **Hybrid** (default) | `PREFER_ON_DEVICE` | Gemini Nano writes it; the cloud takes over if the device can't |
+| **Cloud** | `PREFER_IN_CLOUD` | The student picks Cloud, or a long question in the study chat |
+| **On-device only** | `ONLY_ON_DEVICE` | The "On-device only" setting: nothing is ever sent to the cloud |
+
+The student chooses per request with the AI pill in the composer, and the sidebar shows live status for the on-device model, the cloud and the internet connection.
+
+Structured output keeps the results reliable on both models. Quizzes, decks, summaries and lessons are requested as JSON with a schema ([`src/lib/ai/study.ts`](src/lib/ai/study.ts), [`src/lib/ai/lesson.ts`](src/lib/ai/lesson.ts)), and every answer is checked before it is shown. Lesson diagrams are written as Mermaid, JSXGraph or SMILES code, drawn off screen at phone and desktop widths, and redrawn once if a check finds a fault.
+
+### Other Firebase products
+
+| Product | Used for | Code |
+|---|---|---|
+| **App Check** (reCAPTCHA Enterprise) | Protects the AI quota; limited-use tokens on AI calls | [`src/lib/firebase.ts`](src/lib/firebase.ts) |
+| **Authentication** | A guest account on first visit, upgraded to Google sign-in without losing the library | [`src/lib/auth.ts`](src/lib/auth.ts), [`src/lib/api/firebase.ts`](src/lib/api/firebase.ts) |
+| **Cloud Firestore** | Syncs the library per user, with the offline cache on | [`src/lib/library-sync.ts`](src/lib/library-sync.ts), [`firestore.rules`](firestore.rules) |
+| **Remote Config** | Cloud model, lesson length, course size and TTS model, changed without a redeploy | [`src/lib/remote-config.ts`](src/lib/remote-config.ts), [`remoteconfig.template.json`](remoteconfig.template.json) |
+
+## Try it (for judges)
+
+1. Open **https://scholia-study-de33c.web.app** in **Google Chrome** on a desktop. No login is needed: you start as a guest. Signing in with Google is optional.
+2. Pick a tool, try one of the examples under the box, and press the arrow.
+3. Watch the sidebar's **AI status** and the label on the result: it tells you whether Gemini Nano or the cloud wrote it.
+
+**To see on-device inference**, use Chrome 148 or later on Windows, macOS, Linux or a Chromebook Plus, with 22 GB of free disk space and either a GPU with more than 4 GB of memory or 16 GB of RAM and 4 CPU cores. **Settings › AI & inference** has a checklist that checks this computer, links to the two Chrome flags to turn on, and downloads the model. Without it, everything still works through the cloud.
+
+To try offline: once the model is downloaded, turn off Wi-Fi and make a quiz. The sidebar shows Internet as Offline and the quiz is still written.
+
+## Run it yourself
+
+You need Node.js 24 (see `.nvmrc`) and a Firebase project on the free Spark plan.
+
+### 1. Set up Firebase
+
+```bash
+npx -y firebase-tools@latest login
+npx -y firebase-tools@latest use --add          # pick your project
+npx -y firebase-tools@latest init ailogic       # turns on Firebase AI Logic (Gemini Developer API)
+```
+
+In the Firebase console:
+
+- **Authentication:** turn on the **Anonymous** and **Google** providers.
+- **Firestore:** create the database. The rules in `firestore.rules` let each user read and write only their own library.
+- **App Check:** register the web app with **reCAPTCHA Enterprise**, and enforce it for Firebase AI Logic. For localhost, add a debug token under *Manage debug tokens*.
+
+### 2. Add your web app's config
+
+```bash
+cp .env.example .env.local
+npx -y firebase-tools@latest apps:sdkconfig WEB <APP_ID>   # copy the values into .env.local
+```
+
+The `NEXT_PUBLIC_FIREBASE_*` values are public client config: they ship in the browser bundle, and App Check is what protects the quota. Keep `.env.local` out of git (it is already ignored), and never commit an App Check debug token.
+
+### 3. Run
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server with hot reload |
+| `npm run build` | Static site in `out/`, with a service worker for offline use |
+| `npm run check` | Lint, type check, diagram tests and build |
+
+## Deploy
+
+`npm run build` writes a plain static site to `out/`, so no server is needed.
+
+**Firebase Hosting** (used for the live app). This also publishes the auth settings, Firestore rules and Remote Config template:
+
+```bash
+npm run build
+npx -y firebase-tools@latest deploy --only auth,firestore,remoteconfig,hosting
+```
+
+**Automatically on every push to `main`:** `.github/workflows/firebase-hosting.yml` runs the checks, builds and deploys to Firebase Hosting. It needs, under **Settings › Secrets and variables › Actions**:
+
+- **Variables:** the `NEXT_PUBLIC_*` values from `.env.example` (public client config).
+- **Secret `FIREBASE_SERVICE_ACCOUNT`:** the JSON key of a service account with the **Firebase Hosting Admin** role. Create it in the Google Cloud console under *IAM & Admin › Service accounts*, or let `npx -y firebase-tools@latest init hosting:github` create it and add the secret for you.
+
+**GitHub Pages** (optional, run by hand): set **Settings › Pages › Source** to GitHub Actions, then run *Deploy to GitHub Pages* from the Actions tab. It uses the same variables. Add `<user>.github.io` to Authentication's authorised domains and to the reCAPTCHA key.
+
+## Project layout
+
+```
+src/
+  app/                   one route per page: home, learn, summary, quiz, flashcards, library, settings, help, privacy
+  components/sites/scholia/
+                         the app's components: one folder per page, plus shell/, study-chat/, result/, rich/
+  hooks/                 settings, theme, auth, AI status, read aloud, study requests, Learn courses
+  lib/
+    ai/hybrid.ts         Firebase AI Logic hybrid inference (every AI call goes through here)
+    ai/study.ts          summary, quiz and flashcard generators: JSON schemas and checks
+    ai/lesson.ts         Learn: roadmap, lesson plans, parts and diagrams
+    ai/tts.ts            read aloud with Gemini TTS
+    firebase.ts          the Firebase app and App Check
+    auth.ts, firestore.ts, library.ts, library-sync.ts, remote-config.ts
+    on-device-ai.ts      Gemini Nano status and the setup checklist in Settings
+    diagram/             Mermaid, JSXGraph and smiles-drawer loaders and checks
+  styles/                page styles
+scripts/                 post-build steps (service worker, export fix) and diagram tests
+```
+
+## Privacy
+
+When Gemini Nano writes something, the notes stay in the browser. A cloud request sends only that request's text. The library is stored in the browser and copied to the user's own Firestore space, which no other user can read. The privacy policy is at [`/privacy`](https://scholia-study-de33c.web.app/privacy/).
+
+## Known limitations
+
+- Attached TXT and Markdown files are read into the request. PDF, Word and image files are attached by name only for now: text extraction is not built yet.
+- Read-aloud uses a cloud voice, so it is hidden offline and when On-device only is on.
+- Gemini Nano writes English, Spanish and Japanese. Other output languages run in the cloud, and the app says so before you start.
+
+## Built with
+
+Firebase (AI Logic, App Check, Authentication, Firestore, Remote Config, Hosting), Next.js 16, React 19, TypeScript and Tailwind CSS v4. Diagrams and maths use the open-source libraries Mermaid, JSXGraph, smiles-drawer and KaTeX.
+
+Scholia was built during the #BuildHybridAI 2026 submission period (Nov 11 to Nov 30, 2026), with Claude Code and the Firebase Agent Skills.
+
+## License
+
+Copyright 2026 The Scholia Authors. Licensed under the [Apache License 2.0](LICENSE).

@@ -1,0 +1,52 @@
+{
+  "name": "scholia",
+  "version": "0.6.1",
+  "private": true,
+  "description": "A study app that writes lessons, summaries, quizzes and flashcards with AI on your device, and in the cloud when it has to",
+  "license": "Apache-2.0",
+  "keywords": [
+    "study",
+    "learning",
+    "on-device-ai",
+    "gemini-nano",
+    "firebase",
+    "nextjs",
+    "pwa"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "icons": "node scripts/build-icons.mjs",
+    "build": "next build && node scripts/flatten-export-segments.mjs && node scripts/build-sw.mjs",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test:diagrams": "jiti scripts/test-diagrams.ts",
+    "check": "npm run lint && npm run typecheck && npm run test:diagrams && npm run build"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0",
+    "jsxgraph": "^1.14.3",
+    "katex": "^0.16.22",
+    "mermaid": "^12.3.0",
+    "next": "16.3.5",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "smiles-drawer": "^2.4.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.11",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.5",
+    "jiti": "^2.6.1",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "workbox-build": "^7.4.1"
+  }
+}

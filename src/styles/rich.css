@@ -1,0 +1,127 @@
+/* Shared study visuals: diagrams, sketches, graphs, code, tables and maths, used by Learn, Summary, Quiz and Flashcards.
+   One graphite ink (no brand blue), drawn on a soft sheet. */
+:root {
+  --ink-surface: #ffffff;
+  --ink-sunk: #f2f3f1;
+  --ink-line: #e1e3e0;
+  --ink-line-soft: #eceeeb;
+  --ink-text: #1d2124;
+  --ink-body: #4a5055;
+  --ink-muted: #6b7075;
+  --ink-faint: #91969a;
+  --ink-ink: #3a3631;
+  --ink-accent: #3a3631;
+  --ink-arrow: #3a3631;
+  --ink-link: #3a3631;
+  --ink-ok: #2e7d4f;
+  --ink-bad: #b3261e;
+}
+html.dark {
+  --ink-surface: #1e2020;
+  --ink-sunk: #262826;
+  --ink-line: #353836;
+  --ink-line-soft: #2c2e2c;
+  --ink-text: #eeefec;
+  --ink-body: #c8cbc6;
+  --ink-muted: #9da19c;
+  --ink-faint: #757a75;
+  --ink-ink: #e2dccf;
+  --ink-accent: #e2dccf;
+  --ink-arrow: #e2dccf;
+  --ink-link: #e2dccf;
+  --ink-ok: #7fcf9a;
+  --ink-bad: #f2958d;
+}
+
+/* Code: dark slate in both themes, so it reads as code at a glance */
+.ln-code { margin: 0; border-radius: 10px; overflow: hidden; background: #22262a; color: #e6e8e4; }
+.ln-code-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-bottom: 1px solid #343a3f; font-size: 13px; color: #a9b0ab; }
+.ln-code-copy { font-size: 13px; color: #e6e8e4; text-decoration: underline; text-underline-offset: 3px; }
+.ln-code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: 400 14px/1.6 var(--font-mono); tab-size: 2; }
+.ln-code pre:focus-visible, .ln-table-scroll:focus-visible { outline: 2px solid var(--ink-ink); outline-offset: 2px; }
+.ln-table { margin: 0; }
+.ln-table-scroll { overflow-x: auto; }
+.ln-table table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+.ln-table caption { caption-side: top; padding-bottom: 8px; text-align: left; font: 500 1.05rem/1.3 var(--font-app-sans), system-ui, sans-serif; color: var(--ink-text); }
+.ln-table th, .ln-table td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--ink-line); }
+.ln-table thead th { border-bottom: 1.5px solid var(--ink-ink); font-size: 13.5px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; }
+.ln-table tbody th { font-weight: 600; color: var(--ink-text); }
+.ln-table td { color: var(--ink-body); }
+.ln-figure { margin: 22px 0; padding: 18px 16px 14px; border-radius: 10px; background: var(--ink-sunk); color: var(--ink-ink); }
+.ln-figure-toggle { flex-shrink: 0; font-size: 13px; font-weight: 500; color: var(--ink-muted); text-decoration: underline; text-underline-offset: 3px; }
+.ln-figure-toggle:hover { color: var(--ink-text); }
+.ln-figure-canvas { width: 100%; overflow: hidden; }
+.ln-svg { display: block; max-width: 100%; height: auto; margin: 0 auto; font-family: var(--font-app-sans), system-ui, sans-serif; }
+.ln-sketch { width: 100%; max-width: 440px; }
+.sk-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sk-fill { fill: var(--ink-sunk); }
+.sk-dash { stroke-dasharray: 5 5; stroke-width: 1.5; }
+.sk-text { fill: currentColor; font-size: 15px; }
+.sk-small { font-size: 13px; }
+/* Boxes diagrams (laid out by the app): boxes on the sheet, holders as a soft frame, labels on a halo */
+.bx-node { fill: var(--ink-surface); stroke: currentColor; stroke-width: 1.5; }
+.bx-holder { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: .85; }
+.bx-label { fill: var(--ink-text); font-size: 13px; font-weight: 500; }
+.bx-note { fill: var(--ink-muted); font-size: 11.5px; }
+.bx-edge { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.bx-edge-label { fill: var(--ink-body); font-size: 11.5px; stroke: var(--ink-sunk); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
+.ln-figure-facts { list-style: disc; }
+/* Library diagrams (Mermaid, JSXGraph, molecules) */
+.lib-mermaid { display: flex; justify-content: center; }
+.lib-mermaid svg { max-width: 100%; height: auto; }
+.lib-wait { min-height: 120px; }
+.lib-board { display: flex; justify-content: center; }
+.lib-board .jxgbox { border: 0; border-radius: 0; background: transparent; max-width: 100%; overflow: hidden; }
+.lib-board .JXGtext { font-family: var(--font-app-sans), system-ui, sans-serif; color: var(--ink-text); }
+.lib-molecule { display: flex; justify-content: center; }
+.lib-molecule svg { max-width: 100%; height: auto; }
+.ln-figure-code { margin: 0; padding: 12px 14px; overflow-x: auto; border-radius: 8px; background: var(--ink-surface); font: 400 13px/1.55 var(--font-mono); color: var(--ink-body); white-space: pre; }
+.sk-leader { stroke: currentColor; stroke-width: 1; stroke-dasharray: 2 3; opacity: .7; fill: none; }
+.ln-figure-words { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-body); }
+.ln-figure-list, .ln-figure-legend { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: var(--ink-body); list-style: decimal; }
+.ln-figure-list li + li, .ln-figure-legend li + li { margin-top: 4px; }
+.ln-figure-list b, .ln-figure-legend b { color: var(--ink-text); font-weight: 600; }
+.ln-figure-list .ln-figure-center { list-style: none; margin-left: -20px; font-weight: 600; color: var(--ink-text); }
+.ln-figure-legend { margin-top: 12px; padding: 10px 0 0 20px; border-top: 1px solid var(--ink-line); font-size: 13.5px; list-style: none; padding-left: 0; }
+.ln-figure-caption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 14px; text-align: center; margin-top: 12px; font-size: 15px; line-height: 1.5; color: var(--ink-ink); }
+.dg-box { fill: var(--ink-surface); stroke: currentColor; stroke-width: 1.5; }
+.dg-box-accent { fill: var(--ink-surface); stroke: currentColor; stroke-width: 2.5; }
+.dg-label { font: 600 13px var(--font-app-sans), system-ui, sans-serif; fill: var(--ink-text); }
+.dg-label-accent { fill: currentColor; }
+.dg-detail { font: 400 12px var(--font-app-sans), system-ui, sans-serif; fill: var(--ink-muted); }
+.dg-detail-accent { fill: var(--ink-body); }
+.dg-when { font-weight: 700; }
+.dg-value { font-weight: 600; fill: var(--ink-text); }
+.dg-axis { font-size: 11px; }
+.dg-arrow { fill: none; stroke: currentColor; stroke-width: 1.75; }
+.dg-head { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.dg-spoke { stroke: currentColor; stroke-width: 1.25; opacity: .6; }
+.dg-dot { fill: currentColor; stroke: var(--ink-sunk); stroke-width: 2; }
+.dg-bar { fill: currentColor; opacity: .85; }
+.dg-grid { stroke: var(--ink-line); stroke-width: 1; stroke-dasharray: 3 4; }
+.dg-line { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linejoin: round; }
+.dg-vs { font: 500 13px var(--font-app-sans), system-ui, sans-serif; fill: var(--ink-muted); }
+
+/* Graphs */
+.gr-grid { stroke: var(--ink-line); stroke-width: 1; }
+.gr-axis { stroke: currentColor; stroke-width: 1.25; opacity: .7; }
+.gr-tick { fill: var(--ink-muted); font-size: 10px; font-family: var(--font-sans); }
+.gr-curve { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.gr-point { fill: var(--ink-sunk); stroke: currentColor; stroke-width: 2; }
+.gr-label { fill: currentColor; font-size: 12px; font-family: var(--font-sans); }
+.gr-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--ink-body); }
+.gr-key li { display: inline-flex; align-items: center; gap: 8px; }
+.gr-key svg { color: var(--ink-ink); }
+
+/* Rich text: the shared renderer for AI text (bold, maths, code, tables, drawings) */
+.rx > * + * { margin-top: .75em; }
+.rx-flow { display: inline; }
+.rx code.rx-ic { padding: .1em .35em; border-radius: 5px; background: var(--ink-sunk); font: 400 .88em var(--font-mono); color: var(--ink-text); }
+.rx-math-block { overflow-x: auto; overflow-y: hidden; padding: 2px 0; text-align: center; }
+.rx .katex { font-size: 1.08em; }
+.rx-math-block .katex { font-size: 1.2em; }
+.rx .ln-figure, .rx .ln-code, .rx .ln-table { margin: .75em 0 0; text-align: left; }
+.rx .ln-figure { color: var(--ink-ink); }
+.ln-code-bar, .ln-code-copy, .ln-figure-caption, .gr-key { font-family: var(--font-sans); font-weight: 400; letter-spacing: normal; }
+.rx .ln-code, .rx .ln-table, .rx .ln-figure { font-weight: 400; }
+.rx .ln-table table { font-size: .95em; }

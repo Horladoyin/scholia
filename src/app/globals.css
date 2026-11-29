@@ -1,0 +1,208 @@
+/*
+ * Cascade order:
+ *   theme + preflight (layered)  <  page styles  <  Tailwind utilities  <  shell styles
+ * Page styles and utilities are unlayered, so they compete on specificity.
+ */
+@layer theme, base, components;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+
+@import "../styles/pages/home.css";
+@import "../styles/pages/library.css";
+@import "../styles/pages/summary.css";
+@import "../styles/pages/quiz.css";
+@import "../styles/pages/flashcards.css";
+@import "../styles/pages/learn.css";
+@import "../styles/pages/settings.css";
+@import "../styles/pages/help.css";
+
+@import "tailwindcss/utilities.css";
+@import "../styles/shell.css";
+@import "katex/dist/katex.min.css";
+@import "../../node_modules/jsxgraph/distrib/jsxgraph.css";
+@import "../styles/rich.css";
+
+@plugin "@tailwindcss/forms";
+@source "../";
+
+/* Class-based dark mode (html.dark) */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Scholia brand */
+  --color-brand-primary: #4f46e5;
+  --color-brand-light: #eef2ff;
+  --color-brand-dark: #111111;
+  --color-brand-gray: #6b7280;
+  --color-brand-border: #e5e7eb;
+  --color-surface: #121414;
+  --color-surface-container: #1e2020;
+  --color-surface-container-high: #292a2a;
+  --color-on-surface: #e3e2e2;
+  --font-sans: var(--font-app-sans), system-ui, sans-serif;
+  --font-serif: var(--font-app-sans), system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --shadow-glow-primary: 0 0 40px -10px rgba(79, 70, 229, 0.4);
+  --shadow-glow-primary-large: 0 0 100px -20px rgba(79, 70, 229, 0.3);
+
+  /* shadcn/ui tokens */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* Radius: Tailwind's default scale is kept (same values as v3), so no overrides here */
+}
+
+/* Fixed hex greys and indigo (Tailwind v4 defaults to oklch, which renders slightly differently) */
+@theme {
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+  --color-gray-950: #030712;
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-red-300: #fca5a5;
+  --color-red-400: #f87171;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  --color-red-800: #991b1b;
+  --color-red-900: #7f1d1d;
+  --color-red-950: #450a0a;
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-amber-800: #92400e;
+  --color-amber-900: #78350f;
+  --color-amber-950: #451a03;
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+  --color-emerald-950: #022c22;
+  --color-sky-50: #f0f9ff;
+  --color-sky-100: #e0f2fe;
+  --color-sky-200: #bae6fd;
+  --color-sky-300: #7dd3fc;
+  --color-sky-400: #38bdf8;
+  --color-sky-500: #0ea5e9;
+  --color-sky-600: #0284c7;
+  --color-sky-700: #0369a1;
+  --color-sky-800: #075985;
+  --color-sky-900: #0c4a6e;
+  --color-sky-950: #082f49;
+  --color-indigo-50: #eef2ff;
+  --color-indigo-100: #e0e7ff;
+  --color-indigo-200: #c7d2fe;
+  --color-indigo-300: #a5b4fc;
+  --color-indigo-400: #818cf8;
+  --color-indigo-500: #6366f1;
+  --color-indigo-600: #4f46e5;
+  --color-indigo-700: #4338ca;
+  --color-indigo-800: #3730a3;
+  --color-indigo-900: #312e81;
+  --color-indigo-950: #1e1b4b;
+  --color-rose-50: #fff1f2;
+  --color-rose-100: #ffe4e6;
+  --color-rose-200: #fecdd3;
+  --color-rose-300: #fda4af;
+  --color-rose-400: #fb7185;
+  --color-rose-500: #f43f5e;
+  --color-rose-600: #e11d48;
+  --color-rose-700: #be123c;
+  --color-rose-800: #9f1239;
+  --color-rose-900: #881337;
+  --color-rose-950: #4c0519;
+}
+
+/* Tokens mapped to the Scholia palette */
+:root {
+  --background: #ffffff;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f4f6;
+  --secondary-foreground: #111111;
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --accent: #f3f4f6;
+  --accent-foreground: #111111;
+  --destructive: #dc2626;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+  --ring: #4f46e5;
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: #121414;
+  --foreground: #ffffff;
+  --card: #1e2020;
+  --card-foreground: #ffffff;
+  --popover: #1e2020;
+  --popover-foreground: #ffffff;
+  --secondary: #292a2a;
+  --secondary-foreground: #ffffff;
+  --muted: #292a2a;
+  --muted-foreground: #9ca3af;
+  --accent: #292a2a;
+  --accent-foreground: #ffffff;
+  --destructive: #f87171;
+  --input: #292a2a;
+}
+
+/* Tailwind v3 defaults the markup relies on (v4 changed them) */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}

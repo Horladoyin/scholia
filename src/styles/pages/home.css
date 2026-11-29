@@ -1,0 +1,405 @@
+/* Page styles, scoped to html[data-page="…"] with zero added specificity (set in app/layout.tsx). */
+        :where(html[data-page="home"]) body {
+            font-family: var(--font-sans);
+            background-color: #f9fafb;
+            transition: background-color 0.3s ease;
+        }
+        html.dark:where([data-page="home"]) body {
+            background-color: #121414;
+        }
+
+        :where(html[data-page="home"]) .bg-main-wrapper {
+            background-color: #f9fafb;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            transition: background-color 0.3s ease;
+        }
+        html.dark:where([data-page="home"]) .bg-main-wrapper {
+            background-color: #121414;
+        }
+
+        /* Toggle switch */
+        :where(html[data-page="home"]) .theme-toggle { position: relative; width: 48px; height: 26px; border-radius: 9999px; background: #E5E7EB; border: none; cursor: pointer; transition: background 0.3s; padding: 0; }
+        html.dark:where([data-page="home"]) .theme-toggle { background: #292a2a; }
+        :where(html[data-page="home"]) .theme-toggle .toggle-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 9999px; background: #fff; display: flex; align-items: center; justify-content: center; transition: transform 0.3s, background 0.3s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+        html.dark:where([data-page="home"]) .theme-toggle .toggle-knob { transform: translateX(22px); background: #4F46E5; }
+        :where(html[data-page="home"]) .toggle-knob svg { width: 14px; height: 14px; }
+        :where(html[data-page="home"]) .sun-icon { color: #f59e0b; }
+        :where(html[data-page="home"]) .moon-icon { display: none; color: #fff; }
+        html.dark:where([data-page="home"]) .sun-icon { display: none; }
+        html.dark:where([data-page="home"]) .moon-icon { display: block; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        :where(html[data-page="home"]) .hero-icon {
+            position: absolute;
+            color: #4F46E5;
+            opacity: 0.15;
+            animation: float 6s ease-in-out infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+        html.dark:where([data-page="home"]) .hero-icon {
+            opacity: 0.2;
+            color: #4F46E5;
+        }
+
+        /* ================= Scrollbars (thin) ================= */
+        :where(html[data-page="home"]) .sb-scroll { scrollbar-width: thin; scrollbar-color: rgba(17,17,17,.14) transparent; }
+        :where(html[data-page="home"]) .sb-scroll:hover { scrollbar-color: rgba(17,17,17,.38) transparent; }
+        html.dark:where([data-page="home"]) .sb-scroll { scrollbar-color: rgba(255,255,255,.12) transparent; }
+        html.dark:where([data-page="home"]) .sb-scroll:hover { scrollbar-color: rgba(255,255,255,.34) transparent; }
+        :where(html[data-page="home"]) .thin-scroll { scrollbar-width: thin; scrollbar-color: rgba(17,17,17,.18) transparent; }
+        html.dark:where([data-page="home"]) .thin-scroll { scrollbar-color: rgba(255,255,255,.16) transparent; }
+        :where(html[data-page="home"]) .no-scrollbar { scrollbar-width: none; }
+        :where(html[data-page="home"]) .no-scrollbar::-webkit-scrollbar { display: none; }
+
+        /* ================= App shell + left sidebar ================= */
+        :where(html[data-page="home"]) #sidebar {
+            width: 264px;
+            background: #f3f4f6;
+            border-right: 1px solid #E5E7EB;
+            transition: width 0.2s ease, transform 0.25s ease, background-color 0.3s ease;
+        }
+        html.dark:where([data-page="home"]) #sidebar { background: #0d0f0f; border-right-color: #1e2020; }
+
+        :where(html[data-page="home"]) .sb-item {
+            display: flex; align-items: center; gap: 12px;
+            height: 38px; padding: 0 10px; border-radius: 8px;
+            font-size: 0.875rem; font-weight: 500; color: #374151;
+            white-space: nowrap; transition: background-color 0.15s, color 0.15s;
+        }
+        :where(html[data-page="home"]) .sb-item svg { flex-shrink: 0; width: 18px; height: 18px; }
+        :where(html[data-page="home"]) .sb-item:hover { background: #e5e7eb; color: #111111; }
+        html.dark:where([data-page="home"]) .sb-item { color: #c7c7c7; }
+        html.dark:where([data-page="home"]) .sb-item:hover { background: #1e2020; color: #ffffff; }
+        :where(html[data-page="home"]) .sb-item.active { background: #fff; color: #111111; font-weight: 600; box-shadow: 0 1px 2px rgba(17,17,17,.06), inset 0 0 0 1px #E5E7EB; }
+        :where(html[data-page="home"]) .sb-item.active svg { color: #4F46E5; }
+        html.dark:where([data-page="home"]) .sb-item.active { background: #1e2020; color: #fff; box-shadow: inset 0 0 0 1px #2f3131; }
+        html.dark:where([data-page="home"]) .sb-item.active svg { color: #818cf8; }
+
+        :where(html[data-page="home"]) .sb-new {
+            display: flex; align-items: center; gap: 10px;
+            height: 40px; padding: 0 12px; border-radius: 10px;
+            background: #4F46E5; color: #fff; font-size: 0.875rem; font-weight: 600;
+            box-shadow: 0 0 24px -8px rgba(79, 70, 229, 0.6);
+            white-space: nowrap; transition: background-color 0.15s;
+        }
+        :where(html[data-page="home"]) .sb-new:hover { background: #4338ca; }
+        :where(html[data-page="home"]) .sb-new svg { flex-shrink: 0; width: 18px; height: 18px; }
+
+        :where(html[data-page="home"]) .sb-heading {
+            padding: 0 10px; margin: 18px 0 6px;
+            font-size: 12px; line-height: 1; font-weight: 600; color: #6B7280;
+        }
+
+        :where(html[data-page="home"]) .sb-icon-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 8px; color: #6B7280;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        :where(html[data-page="home"]) .sb-icon-btn:hover { background: #e5e7eb; color: #111111; }
+        html.dark:where([data-page="home"]) .sb-icon-btn:hover { background: #1e2020; color: #fff; }
+
+        /* ================= Account row + menu ================= */
+        :where(html[data-page="home"]) .acct-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border-radius: 10px; text-align: left; transition: background-color .15s; }
+        :where(html[data-page="home"]) .acct-row:hover,:where(html[data-page="home"])  .acct-row[aria-expanded="true"] { background: #e5e7eb; }
+        html.dark:where([data-page="home"]) .acct-row:hover, html.dark:where([data-page="home"]) .acct-row[aria-expanded="true"] { background: #1e2020; }
+        :where(html[data-page="home"]) .acct-avatar { width: 32px; height: 32px; border-radius: 9999px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 13px; font-weight: 600; color: #fff; background: linear-gradient(135deg, #4F46E5, #10b981); }
+        :where(html[data-page="home"]) .acct-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        :where(html[data-page="home"]) .acct-avatar.lg { width: 40px; height: 40px; font-size: 15px; }
+        :where(html[data-page="home"]) .acct-avatar.guest { background: #d1d5db; color: #4b5563; }
+        html.dark:where([data-page="home"]) .acct-avatar.guest { background: #292a2a; color: #9ca3af; }
+        :where(html[data-page="home"]) .acct-name { font-size: 14px; font-weight: 600; color: #111111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        :where(html[data-page="home"]) .acct-sub { font-size: 12px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        html.dark:where([data-page="home"]) .acct-name { color: #fff; }
+        html.dark:where([data-page="home"]) .acct-sub { color: #9ca3af; }
+        :where(html[data-page="home"]) .acct-chev { flex-shrink: 0; color: #9ca3af; }
+        :where(html[data-page="home"]) .acct-menu { position: absolute; left: 0; bottom: calc(100% + 8px); width: 284px; z-index: 80; padding: 6px; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; box-shadow: 0 20px 50px -12px rgba(17,17,17,.28); }
+        html.dark:where([data-page="home"]) .acct-menu { background: #1e2020; border-color: #292a2a; box-shadow: 0 20px 50px -12px rgba(0,0,0,.7); }
+        :where(html[data-page="home"]) .acct-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 38px; padding: 0 10px; border-radius: 10px; font-size: 14px; color: #374151; text-align: left; transition: background-color .15s, color .15s; }
+        :where(html[data-page="home"]) .acct-item > svg { width: 18px; height: 18px; flex-shrink: 0; color: #6b7280; }
+        :where(html[data-page="home"]) .acct-item:hover { background: #f3f4f6; color: #111111; }
+        html.dark:where([data-page="home"]) .acct-item { color: #d1d5db; }
+        html.dark:where([data-page="home"]) .acct-item > svg { color: #9ca3af; }
+        html.dark:where([data-page="home"]) .acct-item:hover { background: #292a2a; color: #fff; }
+        :where(html[data-page="home"]) .acct-item.static:hover { background: transparent; color: inherit; }
+        :where(html[data-page="home"]) .acct-item.danger,:where(html[data-page="home"])  .acct-item.danger > svg { color: #dc2626; }
+        html.dark:where([data-page="home"]) .acct-item.danger, html.dark:where([data-page="home"]) .acct-item.danger > svg { color: #f87171; }
+        :where(html[data-page="home"]) .acct-sep { height: 1px; margin: 6px 4px; background: #f3f4f6; }
+        html.dark:where([data-page="home"]) .acct-sep { background: #292a2a; }
+        :where(html[data-page="home"]) .acct-seg { display: inline-flex; padding: 2px; border-radius: 8px; background: #f3f4f6; }
+        html.dark:where([data-page="home"]) .acct-seg { background: #121414; }
+        :where(html[data-page="home"]) .acct-seg button { height: 26px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; color: #6b7280; }
+        :where(html[data-page="home"]) .acct-seg button.on { background: #fff; color: #111111; box-shadow: 0 1px 2px rgba(17,17,17,.12); }
+        html.dark:where([data-page="home"]) .acct-seg button { color: #9ca3af; }
+        html.dark:where([data-page="home"]) .acct-seg button.on { background: #292a2a; color: #fff; }
+        :where(html[data-page="home"]) :is(#sidebar.collapsed, html.sb-collapsed #sidebar) .acct-row { justify-content: center; padding: 6px 0; }
+
+        /* Desktop: collapse to an icon rail */
+        @media (min-width: 768px) {
+            :where(html[data-page="home"]) :is(#sidebar.collapsed, html.sb-collapsed #sidebar) { width: 68px; padding-left: 10px; padding-right: 10px; }
+            :where(html[data-page="home"]) :is(#sidebar.collapsed, html.sb-collapsed #sidebar) .sb-label,:where(html[data-page="home"]) 
+            :is(#sidebar.collapsed, html.sb-collapsed #sidebar) .sb-section { display: none; }
+            :where(html[data-page="home"]) :is(#sidebar.collapsed, html.sb-collapsed #sidebar) .sb-item,:where(html[data-page="home"]) 
+            :is(#sidebar.collapsed, html.sb-collapsed #sidebar) .sb-new { justify-content: center; padding: 0; }
+            :where(html[data-page="home"]) :is(#sidebar.collapsed, html.sb-collapsed #sidebar) #sbHeader { flex-direction: column; gap: 8px; }
+        }
+        /* Mobile: off-canvas drawer */
+        @media (max-width: 767px) {
+            :where(html[data-page="home"]) #sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 70; width: 280px; transform: translateX(-100%); box-shadow: none; }
+            :where(html[data-page="home"]) #sidebar.open { transform: translateX(0); box-shadow: 0 0 60px rgba(0, 0, 0, 0.35); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            :where(html[data-page="home"]) #sidebar { transition: none; }
+            :where(html[data-page="home"]) .hero-icon { animation: none; }
+        }
+        /* ================= Library filters ================= */
+        :where(html[data-page="home"]) .lib-filter { height: 32px; padding: 0 12px; border-radius: 9999px; border: 1px solid #E5E7EB; background: #fff; font-size: 13px; font-weight: 500; color: #4B5563; transition: all .15s; }
+        :where(html[data-page="home"]) .lib-filter:hover { border-color: rgba(79,70,229,.45); color: #4F46E5; }
+        :where(html[data-page="home"]) .lib-filter.active { background: #4F46E5; border-color: #4F46E5; color: #fff; }
+        html.dark:where([data-page="home"]) .lib-filter { background: #1e2020; border-color: #292a2a; color: #d1d5db; }
+        html.dark:where([data-page="home"]) .lib-filter.active { background: #4F46E5; border-color: #4F46E5; color: #fff; }
+
+        /* ================= Tool tabs (bar above the headline) ================= */
+        :where(html[data-page="home"]) #modePills {
+            display: flex; justify-content: flex-start; gap: 2px; width: fit-content; max-width: 100%; margin: 0 auto;
+            padding: 5px; border-radius: 16px; overflow-x: auto; scrollbar-width: none;
+            background: rgba(255,255,255,.8); border: 1px solid #E5E7EB;
+            box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 10px 30px -18px rgba(79,70,229,.35);
+            backdrop-filter: blur(8px);
+        }
+        :where(html[data-page="home"]) #modePills::-webkit-scrollbar { display: none; }
+        :where(html[data-page="home"]) .mode-pill {
+            flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px;
+            border-radius: 11px; color: #4B5563; font-size: 14px; font-weight: 500;
+            transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+        }
+        :where(html[data-page="home"]) .mode-pill svg { width: 16px; height: 16px; }
+        :where(html[data-page="home"]) .mode-pill:hover { background: #F3F4F6; color: #111111; }
+        :where(html[data-page="home"]) .mode-pill.active { background: #4F46E5; color: #fff; font-weight: 600; box-shadow: 0 6px 16px -6px rgba(79,70,229,.65); }
+        html.dark:where([data-page="home"]) #modePills { background: rgba(30,32,32,.8); border-color: #292a2a; box-shadow: none; }
+        html.dark:where([data-page="home"]) .mode-pill { color: #9ca3af; }
+        html.dark:where([data-page="home"]) .mode-pill:hover { background: #292a2a; color: #fff; }
+        html.dark:where([data-page="home"]) .mode-pill.active { background: #4F46E5; color: #fff; }
+        @media (max-width: 479px) {
+            :where(html[data-page="home"]) #modePills { padding: 3px; }
+            :where(html[data-page="home"]) .mode-pill { height: 34px; padding: 0 9px; gap: 5px; font-size: 13px; }
+            :where(html[data-page="home"]) .mode-pill svg { width: 14px; height: 14px; }
+        }
+
+        :where(html[data-page="home"]) #promptCard { position: relative; z-index: 0; }
+
+        /* Prompt box: two lines tall to start, and it grows as you type */
+        :where(html[data-page="home"]) #promptCard { --stage: 64px; }
+        :where(html[data-page="home"]) #promptCard textarea { min-height: var(--stage); line-height: 20px; }
+        :where(html[data-page="home"]) #promptCard textarea:not(.hidden) { display: block; }
+        :where(html[data-page="home"]) #promptCard.dragging { box-shadow: 0 0 0 4px rgba(79,70,229,.18); }
+        /* Attachments: a horizontal row at the top of the input box (any input type) */
+        :where(html[data-page="home"]) .attach-row { display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px 8px; scrollbar-width: none; }
+        :where(html[data-page="home"]) .attach-row::-webkit-scrollbar { display: none; }
+        :where(html[data-page="home"]) .attach-row.hidden { display: none; }
+        :where(html[data-page="home"]) .att { position: relative; flex-shrink: 0; height: 56px; border-radius: 12px; border: 1px solid #E5E7EB; background: #fff; }
+        :where(html[data-page="home"]) .att.doc { display: flex; align-items: center; gap: 10px; width: 216px; padding: 0 12px 0 8px; }
+        :where(html[data-page="home"]) .att.img { width: 56px; background: #F3F4F6 center/cover no-repeat; }
+        :where(html[data-page="home"]) .att .att-ic { flex-shrink: 0; width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #4F46E5; color: #fff; }
+        :where(html[data-page="home"]) .att .att-ic svg { width: 18px; height: 18px; }
+        :where(html[data-page="home"]) .att .att-name { display: block; font-size: 13px; font-weight: 500; color: #111827; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        :where(html[data-page="home"]) .att .att-meta { display: block; font-size: 12px; color: #6B7280; }
+        :where(html[data-page="home"]) .att .att-x {
+            position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 9999px;
+            display: flex; align-items: center; justify-content: center; background: #111827; color: #fff; border: 2px solid #fff;
+            opacity: 0; transition: opacity .12s ease;
+        }
+        :where(html[data-page="home"]) .att .att-x svg { width: 11px; height: 11px; }
+        :where(html[data-page="home"]) .att:hover .att-x,:where(html[data-page="home"])  .att:focus-within .att-x { opacity: 1; }
+        @media (hover: none) { :where(html[data-page="home"]) .att .att-x { opacity: 1; } }
+        :where(html[data-page="home"]) .attach-row { padding-top: 9px; padding-right: 9px; }
+        html.dark:where([data-page="home"]) .att { background: #1e2020; border-color: #2f3333; }
+        html.dark:where([data-page="home"]) .att.img { background-color: #292a2a; }
+        html.dark:where([data-page="home"]) .att .att-name { color: #fff; }
+        html.dark:where([data-page="home"]) .att .att-meta { color: #9ca3af; }
+        html.dark:where([data-page="home"]) .att .att-x { background: #fff; color: #111827; border-color: #1e2020; }
+
+        /* Tool options (bottom row): Cards / Difficulty / Language … */
+        :where(html[data-page="home"]) #promptFoot { position: relative; }
+        :where(html[data-page="home"]) .tool-options { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; min-width: 0; }
+        /* Option dropdowns: custom menu (not the browser's), gradient outline like the AI status pill */
+        :where(html[data-page="home"]) .opt { position: relative; display: inline-flex; }
+        :where(html[data-page="home"]) .opt-btn {
+            display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px 0 10px; border-radius: 8px;
+            background: linear-gradient(#fff, #fff) padding-box,
+                        linear-gradient(#4F46E5, #4F46E5) border-box;
+            border: 1px solid transparent;
+            box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 6px 16px -10px rgba(79,70,229,.45);
+            font-size: 13px; color: #6B7280; white-space: nowrap; cursor: pointer;
+            transition: box-shadow .2s ease;
+        }
+        :where(html[data-page="home"]) .opt-btn:hover,:where(html[data-page="home"])  .opt-btn:focus-visible,:where(html[data-page="home"])  .opt.open .opt-btn { outline: none; box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 8px 22px -8px rgba(79,70,229,.55); }
+        :where(html[data-page="home"]) .opt-btn .opt-k { font-weight: 500; }
+        :where(html[data-page="home"]) .opt-btn .opt-v { font-weight: 600; color: #111827; }
+        :where(html[data-page="home"]) .opt-btn svg { width: 12px; height: 12px; color: #6B7280; transition: transform .15s ease; }
+        :where(html[data-page="home"]) .opt.open .opt-btn svg { transform: rotate(180deg); }
+        html.dark:where([data-page="home"]) .opt-btn {
+            background: linear-gradient(#1e2020, #1e2020) padding-box,
+                        linear-gradient(#4F46E5, #4F46E5) border-box;
+            color: #9ca3af; box-shadow: 0 6px 18px -10px rgba(99,102,241,.6);
+        }
+        html.dark:where([data-page="home"]) .opt-btn .opt-v { color: #fff; }
+        :where(html[data-page="home"]) .opt-menu {
+            position: absolute; left: 0; top: calc(100% + 6px); z-index: 45; min-width: 100%; max-height: 260px; overflow-y: auto;
+            padding: 4px; margin: 0; border-radius: 10px; list-style: none;
+            background: linear-gradient(#fff, #fff) padding-box,
+                        linear-gradient(#4F46E5, #4F46E5) border-box;
+            border: 1px solid transparent; box-shadow: 0 18px 40px -12px rgba(17,17,17,.25);
+            opacity: 0; visibility: hidden; transform: translateY(-4px);
+            transition: opacity .12s ease, transform .12s ease, visibility 0s linear .12s;
+        }
+        :where(html[data-page="home"]) .opt.open .opt-menu { opacity: 1; visibility: visible; transform: none; transition: opacity .12s ease, transform .12s ease; }
+        html.dark:where([data-page="home"]) .opt-menu {
+            background: linear-gradient(#1e2020, #1e2020) padding-box,
+                        linear-gradient(#4F46E5, #4F46E5) border-box;
+            box-shadow: 0 18px 40px -12px rgba(0,0,0,.6);
+        }
+        :where(html[data-page="home"]) .opt-menu li {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 10px; border-radius: 7px;
+            font-size: 13px; color: #374151; white-space: nowrap; cursor: pointer;
+        }
+        :where(html[data-page="home"]) .opt-menu li.active { background: #F3F4F6; color: #111827; }
+        :where(html[data-page="home"]) .opt-menu li[aria-selected="true"] { color: #4F46E5; font-weight: 600; }
+        :where(html[data-page="home"]) .opt-menu li svg { width: 14px; height: 14px; visibility: hidden; }
+        :where(html[data-page="home"]) .opt-menu li[aria-selected="true"] svg { visibility: visible; }
+        html.dark:where([data-page="home"]) .opt-menu li { color: #d1d5db; }
+        html.dark:where([data-page="home"]) .opt-menu li.active { background: #292a2a; color: #fff; }
+        html.dark:where([data-page="home"]) .opt-menu li[aria-selected="true"] { color: #a5b4fc; }
+        @media (prefers-reduced-motion: reduce) { :where(html[data-page="home"]) .opt-menu,:where(html[data-page="home"])  .opt.open .opt-menu { transition: none; } }
+        :where(html[data-page="home"]) .opt-toggle { display: none; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 13px; font-weight: 500; }
+        :where(html[data-page="home"]) .opt-toggle svg { width: 14px; height: 14px; }
+        :where(html[data-page="home"]) .opt-toggle[aria-expanded="true"] { border-color: #4F46E5; color: #4F46E5; }
+        html.dark:where([data-page="home"]) .opt-toggle { border-color: #2f3333; }
+        html.dark:where([data-page="home"]) .opt-toggle[aria-expanded="true"] { border-color: #818cf8; color: #c7d2fe; }
+        @media (max-width: 639px) {
+            :where(html[data-page="home"]) .opt-toggle { display: inline-flex; }
+            :where(html[data-page="home"]) .tool-options {
+                display: none; position: absolute; left: 0; top: calc(100% + 12px); z-index: 30;
+                flex-direction: column; align-items: stretch; gap: 6px; padding: 10px; min-width: 220px;
+                background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.12);
+            }
+            :where(html[data-page="home"]) .tool-options.open { display: flex; }
+            :where(html[data-page="home"]) .tool-options .opt { display: flex; }
+            :where(html[data-page="home"]) .tool-options .opt-btn { width: 100%; height: 36px; }
+            :where(html[data-page="home"]) .tool-options .opt-btn .opt-v { margin-left: auto; }
+            :where(html[data-page="home"]) .tool-options .opt-menu { left: auto; right: 0; }
+            html.dark:where([data-page="home"]) .tool-options { background: #1e2020; border-color: #2f3333; }
+        }
+
+        /* ================= AI status pill ================= */
+        :where(html[data-page="home"]) .ai-status-pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            height: 30px; padding: 0 10px 0 4px; border-radius: 8px;
+            background: linear-gradient(#fff, #fff) padding-box,
+                        linear-gradient(120deg, rgba(79,70,229,.55), rgba(16,185,129,.55)) border-box;
+            border: 1px solid transparent;
+            box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 6px 16px -10px rgba(79,70,229,.45);
+            font-family: inherit; font-size: 12px; font-weight: 600; color: #111111; white-space: nowrap; cursor: pointer;
+            transition: box-shadow .2s ease, transform .2s ease;
+        }
+        html.dark:where([data-page="home"]) .ai-status-pill {
+            background: linear-gradient(#1e2020, #1e2020) padding-box,
+                        linear-gradient(120deg, rgba(129,140,248,.6), rgba(52,211,153,.5)) border-box;
+            color: #fff; box-shadow: 0 6px 18px -10px rgba(99,102,241,.6);
+        }
+        :where(html[data-page="home"]) .ai-status:hover .ai-status-pill,:where(html[data-page="home"]) .ai-status.open .ai-status-pill { box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 8px 22px -8px rgba(79,70,229,.55); }
+        :where(html[data-page="home"]) .ai-status-pill:focus { outline: none; }
+        :where(html[data-page="home"]) .ai-status-pill:focus-visible { outline: 2px solid #4F46E5; outline-offset: 2px; }
+        :where(html[data-page="home"]) .ai-status-chev { width: 12px; height: 12px; margin-left: -2px; color: #6B7280; transition: transform .15s ease; }
+        :where(html[data-page="home"]) .ai-status.open .ai-status-chev { transform: rotate(180deg); }
+        html.dark:where([data-page="home"]) .ai-status-chev { color: #9ca3af; }
+        :where(html[data-page="home"]) .ai-status-icon {
+            position: relative; display: inline-flex; align-items: center; justify-content: center;
+            width: 22px; height: 22px; border-radius: 9999px; color: #fff;
+            background: linear-gradient(135deg, #4F46E5, #10b981);
+        }
+        :where(html[data-page="home"]) .ai-status-icon::after {
+            content: ''; position: absolute; right: -1px; bottom: -1px; width: 7px; height: 7px; border-radius: 9999px;
+            background: #10b981; border: 1.5px solid #fff; animation: ai-breathe 2.4s ease-in-out infinite;
+        }
+        html.dark:where([data-page="home"]) .ai-status-icon::after { border-color: #1e2020; }
+        @keyframes ai-breathe { 0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.55); } 50% { box-shadow: 0 0 0 4px rgba(16,185,129,0); } }
+        :where(html[data-page="home"]) .ai-status-divider { width: 1px; height: 14px; background: #E5E7EB; }
+        html.dark:where([data-page="home"]) .ai-status-divider { background: #333535; }
+        :where(html[data-page="home"]) .ai-status-fallback { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; color: #6B7280; }
+        html.dark:where([data-page="home"]) .ai-status-fallback { color: #9ca3af; }
+        :where(html[data-page="home"]) .ai-status-tip {
+            position: absolute; right: 0; top: calc(100% + 10px); z-index: 40; width: 260px; max-width: calc(100vw - 32px); padding: 12px 14px;
+            border-radius: 14px; background: #fff; border: 1px solid #F3F4F6;
+            box-shadow: 0 18px 40px -12px rgba(17,17,17,.25);
+            opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .15s ease, transform .15s ease;
+        }
+        html.dark:where([data-page="home"]) .ai-status-tip { background: #1e2020; border-color: #292a2a; }
+        :where(html[data-page="home"]) .ai-status:not(.open):hover .ai-status-tip,:where(html[data-page="home"]) .ai-status:not(.open):has(.ai-status-pill:focus-visible) .ai-status-tip { opacity: 1; transform: translateY(0); }
+        /* The menu behind the pill: Auto, On-device, Cloud */
+        :where(html[data-page="home"]) .ai-pick-menu {
+            position: absolute; right: 0; top: calc(100% + 6px); z-index: 45; width: 268px; max-width: calc(100vw - 32px);
+            padding: 4px; margin: 0; border-radius: 10px; list-style: none;
+            background: linear-gradient(#fff, #fff) padding-box, linear-gradient(#4F46E5, #4F46E5) border-box;
+            border: 1px solid transparent; box-shadow: 0 18px 40px -12px rgba(17,17,17,.25);
+            opacity: 0; visibility: hidden; transform: translateY(-4px);
+            transition: opacity .12s ease, transform .12s ease, visibility 0s linear .12s;
+        }
+        :where(html[data-page="home"]) .ai-status.open .ai-pick-menu { opacity: 1; visibility: visible; transform: none; transition: opacity .12s ease, transform .12s ease; }
+        html.dark:where([data-page="home"]) .ai-pick-menu {
+            background: linear-gradient(#1e2020, #1e2020) padding-box, linear-gradient(#4F46E5, #4F46E5) border-box;
+            box-shadow: 0 18px 40px -12px rgba(0,0,0,.6);
+        }
+        :where(html[data-page="home"]) .ai-pick-menu li {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 7px; cursor: pointer; outline: none;
+        }
+        :where(html[data-page="home"]) .ai-pick-menu li.active { background: #F3F4F6; }
+        :where(html[data-page="home"]) .ai-pick-menu li:focus-visible { box-shadow: inset 0 0 0 2px #4F46E5; }
+        :where(html[data-page="home"]) .ai-pick-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        :where(html[data-page="home"]) .ai-pick-label { font-size: 13px; font-weight: 600; color: #111827; }
+        :where(html[data-page="home"]) .ai-pick-note { font-size: 12px; line-height: 1.4; color: #6B7280; white-space: normal; }
+        :where(html[data-page="home"]) .ai-pick-menu li[aria-checked="true"] .ai-pick-label { color: #4F46E5; }
+        :where(html[data-page="home"]) .ai-pick-menu li svg { flex: none; width: 14px; height: 14px; color: #4F46E5; visibility: hidden; }
+        :where(html[data-page="home"]) .ai-pick-menu li[aria-checked="true"] svg { visibility: visible; }
+        :where(html[data-page="home"]) .ai-pick-menu li[aria-disabled="true"] { cursor: not-allowed; }
+        :where(html[data-page="home"]) .ai-pick-menu li[aria-disabled="true"] .ai-pick-label { color: #9CA3AF; }
+        html.dark:where([data-page="home"]) .ai-pick-menu li.active { background: #292a2a; }
+        html.dark:where([data-page="home"]) .ai-pick-label { color: #fff; }
+        html.dark:where([data-page="home"]) .ai-pick-note { color: #9ca3af; }
+        html.dark:where([data-page="home"]) .ai-pick-menu li[aria-checked="true"] .ai-pick-label { color: #a5b4fc; }
+        html.dark:where([data-page="home"]) .ai-pick-menu li[aria-disabled="true"] .ai-pick-label { color: #6b7280; }
+        @media (prefers-reduced-motion: reduce) { :where(html[data-page="home"]) .ai-status-icon::after { animation: none; } }
+    
+        /* ================= Example prompts: index cards ================= */
+        /* Separate, equal cards: a title ruled off in indigo, then the prompt on faint lined paper */
+        :where(html[data-page="home"]) .ex-heading { margin: 0 0 12px 2px; font-size: 14px; font-weight: 600; color: #374151; }
+        html.dark:where([data-page="home"]) .ex-heading { color: #d1d5db; }
+        :where(html[data-page="home"]) .ex-card {
+            display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 12px 14px 10px; text-align: left;
+            background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; cursor: pointer;
+            box-shadow: 0 1px 2px rgba(17,17,17,.04);
+            transition: border-color .15s ease, box-shadow .2s ease, transform .2s cubic-bezier(.2,.7,.2,1);
+        }
+        :where(html[data-page="home"]) .ex-card:hover { border-color: #4F46E5; box-shadow: 0 8px 20px -10px rgba(17,17,17,.22); transform: translateY(-2px); }
+        :where(html[data-page="home"]) .ex-card:focus-visible { outline: 2px solid #4F46E5; outline-offset: 2px; }
+        :where(html[data-page="home"]) .ex-head { display: flex; align-items: center; gap: 8px; padding-bottom: 7px; border-bottom: 1px solid rgba(79,70,229,.45); }
+        :where(html[data-page="home"]) .ex-icon { width: 16px; height: 16px; flex-shrink: 0; color: #4F46E5; }
+        :where(html[data-page="home"]) .ex-title { font-size: 14px; font-weight: 600; color: #111111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* Three ruled lines; the text sits on them (line-height = rule spacing) */
+        :where(html[data-page="home"]) .ex-lines {
+            display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+            min-height: 72px; font-size: 13px; line-height: 24px; color: #4B5563;
+            background-image: repeating-linear-gradient(to bottom, transparent 0 23px, #EEF0F3 23px 24px);
+        }
+        html.dark:where([data-page="home"]) .ex-card { background: #1e2020; border-color: #2f3131; box-shadow: none; }
+        html.dark:where([data-page="home"]) .ex-card:hover { border-color: #818cf8; box-shadow: 0 8px 20px -10px rgba(0,0,0,.6); }
+        html.dark:where([data-page="home"]) .ex-head { border-bottom-color: rgba(129,140,248,.45); }
+        html.dark:where([data-page="home"]) .ex-icon { color: #a5b4fc; }
+        html.dark:where([data-page="home"]) .ex-title { color: #fff; }
+        html.dark:where([data-page="home"]) .ex-lines { color: #a3a3a3; background-image: repeating-linear-gradient(to bottom, transparent 0 23px, rgba(255,255,255,.07) 23px 24px); }

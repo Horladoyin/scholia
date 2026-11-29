@@ -1,0 +1,413 @@
+/* Page styles, scoped to html[data-page="…"] with zero added specificity (set in app/layout.tsx). */
+        :where(html[data-page="flashcards"]) body {
+            font-family: var(--font-sans);
+            background-color: #f9fafb;
+            transition: background-color 0.3s ease;
+        }
+        html.dark:where([data-page="flashcards"]) body {
+            background-color: #121414;
+        }
+
+        :where(html[data-page="flashcards"]) .bg-main-wrapper {
+            background-color: #f9fafb;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            transition: background-color 0.3s ease;
+        }
+        html.dark:where([data-page="flashcards"]) .bg-main-wrapper {
+            background-color: #121414;
+        }
+
+        :where(html[data-page="flashcards"]) .hero-bg-glow {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(79, 70, 229, 0.12) 0%, rgba(255, 255, 255, 0) 70%);
+            z-index: 0;
+            pointer-events: none;
+        }
+        html.dark:where([data-page="flashcards"]) .hero-bg-glow {
+            background: radial-gradient(circle, rgba(79, 70, 229, 0.12) 0%, rgba(18, 20, 20, 0) 70%);
+        }
+
+        /* Toggle switch */
+        :where(html[data-page="flashcards"]) .theme-toggle { position: relative; width: 48px; height: 26px; border-radius: 9999px; background: #E5E7EB; border: none; cursor: pointer; transition: background 0.3s; padding: 0; }
+        html.dark:where([data-page="flashcards"]) .theme-toggle { background: #292a2a; }
+        :where(html[data-page="flashcards"]) .theme-toggle .toggle-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 9999px; background: #fff; display: flex; align-items: center; justify-content: center; transition: transform 0.3s, background 0.3s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+        html.dark:where([data-page="flashcards"]) .theme-toggle .toggle-knob { transform: translateX(22px); background: #4F46E5; }
+        :where(html[data-page="flashcards"]) .toggle-knob svg { width: 14px; height: 14px; }
+        :where(html[data-page="flashcards"]) .sun-icon { color: #f59e0b; }
+        :where(html[data-page="flashcards"]) .moon-icon { display: none; color: #fff; }
+        html.dark:where([data-page="flashcards"]) .sun-icon { display: none; }
+        html.dark:where([data-page="flashcards"]) .moon-icon { display: block; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        :where(html[data-page="flashcards"]) .hero-icon {
+            position: absolute;
+            color: #4F46E5;
+            opacity: 0.15;
+            animation: float 6s ease-in-out infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+        html.dark:where([data-page="flashcards"]) .hero-icon {
+            opacity: 0.2;
+            color: #4F46E5;
+        }
+
+        /* ================= Scrollbars (thin) ================= */
+        :where(html[data-page="flashcards"]) .sb-scroll { scrollbar-width: thin; scrollbar-color: rgba(17,17,17,.14) transparent; }
+        :where(html[data-page="flashcards"]) .sb-scroll:hover { scrollbar-color: rgba(17,17,17,.38) transparent; }
+        html.dark:where([data-page="flashcards"]) .sb-scroll { scrollbar-color: rgba(255,255,255,.12) transparent; }
+        html.dark:where([data-page="flashcards"]) .sb-scroll:hover { scrollbar-color: rgba(255,255,255,.34) transparent; }
+        :where(html[data-page="flashcards"]) .thin-scroll { scrollbar-width: thin; scrollbar-color: rgba(17,17,17,.18) transparent; }
+        html.dark:where([data-page="flashcards"]) .thin-scroll { scrollbar-color: rgba(255,255,255,.16) transparent; }
+        :where(html[data-page="flashcards"]) .no-scrollbar { scrollbar-width: none; }
+        :where(html[data-page="flashcards"]) .no-scrollbar::-webkit-scrollbar { display: none; }
+
+        /* ================= App shell + left sidebar ================= */
+        :where(html[data-page="flashcards"]) #sidebar {
+            width: 264px;
+            background: #f3f4f6;
+            border-right: 1px solid #E5E7EB;
+            transition: width 0.2s ease, transform 0.25s ease, background-color 0.3s ease;
+        }
+        html.dark:where([data-page="flashcards"]) #sidebar { background: #0d0f0f; border-right-color: #1e2020; }
+
+        :where(html[data-page="flashcards"]) .sb-item {
+            display: flex; align-items: center; gap: 12px;
+            height: 38px; padding: 0 10px; border-radius: 8px;
+            font-size: 0.875rem; font-weight: 500; color: #374151;
+            white-space: nowrap; transition: background-color 0.15s, color 0.15s;
+        }
+        :where(html[data-page="flashcards"]) .sb-item svg { flex-shrink: 0; width: 18px; height: 18px; }
+        :where(html[data-page="flashcards"]) .sb-item:hover { background: #e5e7eb; color: #111111; }
+        html.dark:where([data-page="flashcards"]) .sb-item { color: #c7c7c7; }
+        html.dark:where([data-page="flashcards"]) .sb-item:hover { background: #1e2020; color: #ffffff; }
+        :where(html[data-page="flashcards"]) .sb-item.active { background: #fff; color: #111111; font-weight: 600; box-shadow: 0 1px 2px rgba(17,17,17,.06), inset 0 0 0 1px #E5E7EB; }
+        :where(html[data-page="flashcards"]) .sb-item.active svg { color: #4F46E5; }
+        html.dark:where([data-page="flashcards"]) .sb-item.active { background: #1e2020; color: #fff; box-shadow: inset 0 0 0 1px #2f3131; }
+        html.dark:where([data-page="flashcards"]) .sb-item.active svg { color: #818cf8; }
+
+        :where(html[data-page="flashcards"]) .sb-new {
+            display: flex; align-items: center; gap: 10px;
+            height: 40px; padding: 0 12px; border-radius: 10px;
+            background: #4F46E5; color: #fff; font-size: 0.875rem; font-weight: 600;
+            box-shadow: 0 0 24px -8px rgba(79, 70, 229, 0.6);
+            white-space: nowrap; transition: background-color 0.15s;
+        }
+        :where(html[data-page="flashcards"]) .sb-new:hover { background: #4338ca; }
+        :where(html[data-page="flashcards"]) .sb-new svg { flex-shrink: 0; width: 18px; height: 18px; }
+
+        :where(html[data-page="flashcards"]) .sb-heading {
+            padding: 0 10px; margin: 18px 0 6px;
+            font-size: 12px; line-height: 1; font-weight: 600; color: #6B7280;
+        }
+
+        :where(html[data-page="flashcards"]) .sb-icon-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 8px; color: #6B7280;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        :where(html[data-page="flashcards"]) .sb-icon-btn:hover { background: #e5e7eb; color: #111111; }
+        html.dark:where([data-page="flashcards"]) .sb-icon-btn:hover { background: #1e2020; color: #fff; }
+
+        /* ================= Account row + menu ================= */
+        :where(html[data-page="flashcards"]) .acct-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border-radius: 10px; text-align: left; transition: background-color .15s; }
+        :where(html[data-page="flashcards"]) .acct-row:hover,:where(html[data-page="flashcards"])  .acct-row[aria-expanded="true"] { background: #e5e7eb; }
+        html.dark:where([data-page="flashcards"]) .acct-row:hover, html.dark:where([data-page="flashcards"]) .acct-row[aria-expanded="true"] { background: #1e2020; }
+        :where(html[data-page="flashcards"]) .acct-avatar { width: 32px; height: 32px; border-radius: 9999px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 13px; font-weight: 600; color: #fff; background: linear-gradient(135deg, #4F46E5, #10b981); }
+        :where(html[data-page="flashcards"]) .acct-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        :where(html[data-page="flashcards"]) .acct-avatar.lg { width: 40px; height: 40px; font-size: 15px; }
+        :where(html[data-page="flashcards"]) .acct-avatar.guest { background: #d1d5db; color: #4b5563; }
+        html.dark:where([data-page="flashcards"]) .acct-avatar.guest { background: #292a2a; color: #9ca3af; }
+        :where(html[data-page="flashcards"]) .acct-name { font-size: 14px; font-weight: 600; color: #111111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        :where(html[data-page="flashcards"]) .acct-sub { font-size: 12px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        html.dark:where([data-page="flashcards"]) .acct-name { color: #fff; }
+        html.dark:where([data-page="flashcards"]) .acct-sub { color: #9ca3af; }
+        :where(html[data-page="flashcards"]) .acct-chev { flex-shrink: 0; color: #9ca3af; }
+        :where(html[data-page="flashcards"]) .acct-menu { position: absolute; left: 0; bottom: calc(100% + 8px); width: 284px; z-index: 80; padding: 6px; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; box-shadow: 0 20px 50px -12px rgba(17,17,17,.28); }
+        html.dark:where([data-page="flashcards"]) .acct-menu { background: #1e2020; border-color: #292a2a; box-shadow: 0 20px 50px -12px rgba(0,0,0,.7); }
+        :where(html[data-page="flashcards"]) .acct-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 38px; padding: 0 10px; border-radius: 10px; font-size: 14px; color: #374151; text-align: left; transition: background-color .15s, color .15s; }
+        :where(html[data-page="flashcards"]) .acct-item > svg { width: 18px; height: 18px; flex-shrink: 0; color: #6b7280; }
+        :where(html[data-page="flashcards"]) .acct-item:hover { background: #f3f4f6; color: #111111; }
+        html.dark:where([data-page="flashcards"]) .acct-item { color: #d1d5db; }
+        html.dark:where([data-page="flashcards"]) .acct-item > svg { color: #9ca3af; }
+        html.dark:where([data-page="flashcards"]) .acct-item:hover { background: #292a2a; color: #fff; }
+        :where(html[data-page="flashcards"]) .acct-item.static:hover { background: transparent; color: inherit; }
+        :where(html[data-page="flashcards"]) .acct-item.danger,:where(html[data-page="flashcards"])  .acct-item.danger > svg { color: #dc2626; }
+        html.dark:where([data-page="flashcards"]) .acct-item.danger, html.dark:where([data-page="flashcards"]) .acct-item.danger > svg { color: #f87171; }
+        :where(html[data-page="flashcards"]) .acct-sep { height: 1px; margin: 6px 4px; background: #f3f4f6; }
+        html.dark:where([data-page="flashcards"]) .acct-sep { background: #292a2a; }
+        :where(html[data-page="flashcards"]) .acct-seg { display: inline-flex; padding: 2px; border-radius: 8px; background: #f3f4f6; }
+        html.dark:where([data-page="flashcards"]) .acct-seg { background: #121414; }
+        :where(html[data-page="flashcards"]) .acct-seg button { height: 26px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; color: #6b7280; }
+        :where(html[data-page="flashcards"]) .acct-seg button.on { background: #fff; color: #111111; box-shadow: 0 1px 2px rgba(17,17,17,.12); }
+        html.dark:where([data-page="flashcards"]) .acct-seg button { color: #9ca3af; }
+        html.dark:where([data-page="flashcards"]) .acct-seg button.on { background: #292a2a; color: #fff; }
+        :where(html[data-page="flashcards"]) :is(#sidebar.collapsed, html.sb-collapsed #sidebar) .acct-row { justify-content: center; padding: 6px 0; }
+
+        /* Desktop: collapse to an icon rail */
+        @media (min-width: 768px) {
+            :where(html[data-page="flashcards"]) :is(#sidebar.collapsed, html.sb-collapsed #sidebar) { width: 68px; padding-left: 10px; padding-right: 10px; }
+            :where(html[data-page="flashcards"]) :is(#sidebar.collapsed, html.sb-collapsed #sidebar) .sb-label,:where(html[data-page="flashcards"]) 
+            :is(#sidebar.collapsed, html.sb-collapsed #sidebar) .sb-section { display: none; }
+            :where(html[data-page="flashcards"]) :is(#sidebar.collapsed, html.sb-collapsed #sidebar) .sb-item,:where(html[data-page="flashcards"]) 
+            :is(#sidebar.collapsed, html.sb-collapsed #sidebar) .sb-new { justify-content: center; padding: 0; }
+            :where(html[data-page="flashcards"]) :is(#sidebar.collapsed, html.sb-collapsed #sidebar) #sbHeader { flex-direction: column; gap: 8px; }
+        }
+        /* Mobile: off-canvas drawer */
+        @media (max-width: 767px) {
+            :where(html[data-page="flashcards"]) #sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 70; width: 280px; transform: translateX(-100%); box-shadow: none; }
+            :where(html[data-page="flashcards"]) #sidebar.open { transform: translateX(0); box-shadow: 0 0 60px rgba(0, 0, 0, 0.35); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            :where(html[data-page="flashcards"]) #sidebar { transition: none; }
+            :where(html[data-page="flashcards"]) .hero-icon { animation: none; }
+        }
+        /* ================= Library filters ================= */
+        :where(html[data-page="flashcards"]) .lib-filter { height: 32px; padding: 0 12px; border-radius: 9999px; border: 1px solid #E5E7EB; background: #fff; font-size: 13px; font-weight: 500; color: #4B5563; transition: all .15s; }
+        :where(html[data-page="flashcards"]) .lib-filter:hover { border-color: rgba(79,70,229,.45); color: #4F46E5; }
+        :where(html[data-page="flashcards"]) .lib-filter.active { background: #4F46E5; border-color: #4F46E5; color: #fff; }
+        html.dark:where([data-page="flashcards"]) .lib-filter { background: #1e2020; border-color: #292a2a; color: #d1d5db; }
+        html.dark:where([data-page="flashcards"]) .lib-filter.active { background: #4F46E5; border-color: #4F46E5; color: #fff; }
+
+        /* ================= Mode tabs (folder tabs on the input box) ================= */
+        :where(html[data-page="flashcards"]) #modePills {
+            display: flex; align-items: flex-end; gap: 4px; padding: 0 0 0 14px;
+            overflow-x: auto; scrollbar-width: none; position: relative; z-index: 1;
+        }
+        :where(html[data-page="flashcards"]) #modePills::-webkit-scrollbar { display: none; }
+        :where(html[data-page="flashcards"]) .mode-pill {
+            position: relative; flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px;
+            height: 42px; padding: 0 18px; margin-bottom: -2px;
+            border-radius: 14px 14px 0 0; border: 2px solid transparent; border-bottom: 0;
+            background: rgba(243,244,246,.85); color: #6B7280; font-size: 14px; font-weight: 500;
+            transition: background .15s ease, color .15s ease;
+        }
+        :where(html[data-page="flashcards"]) .mode-pill svg { width: 16px; height: 16px; }
+        :where(html[data-page="flashcards"]) .mode-pill:hover { background: #F3F4F6; color: #111111; }
+        :where(html[data-page="flashcards"]) .mode-pill.active { background: #fff; color: #4F46E5; border-color: #4F46E5; font-weight: 600; padding-bottom: 2px; }
+        :where(html[data-page="flashcards"]) .mode-pill.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 4px; background: #fff; }
+        html.dark:where([data-page="flashcards"]) .mode-pill { background: rgba(30,32,32,.7); color: #9ca3af; }
+        html.dark:where([data-page="flashcards"]) .mode-pill:hover { background: #292a2a; color: #fff; }
+        html.dark:where([data-page="flashcards"]) .mode-pill.active { background: #1e2020; color: #c7d2fe; border-color: #4F46E5; }
+        html.dark:where([data-page="flashcards"]) .mode-pill.active::after { background: #1e2020; }
+        :where(html[data-page="flashcards"]) #promptCard { position: relative; z-index: 0; }
+
+        /* ================= AI status pill ================= */
+        :where(html[data-page="flashcards"]) .ai-status-pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            height: 30px; padding: 0 12px 0 4px; border-radius: 9999px;
+            background: linear-gradient(#fff, #fff) padding-box,
+                        linear-gradient(120deg, rgba(79,70,229,.55), rgba(16,185,129,.55)) border-box;
+            border: 1px solid transparent;
+            box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 6px 16px -10px rgba(79,70,229,.45);
+            font-size: 12px; font-weight: 600; color: #111111; white-space: nowrap; cursor: default;
+            transition: box-shadow .2s ease, transform .2s ease;
+        }
+        html.dark:where([data-page="flashcards"]) .ai-status-pill {
+            background: linear-gradient(#1e2020, #1e2020) padding-box,
+                        linear-gradient(120deg, rgba(129,140,248,.6), rgba(52,211,153,.5)) border-box;
+            color: #fff; box-shadow: 0 6px 18px -10px rgba(99,102,241,.6);
+        }
+        :where(html[data-page="flashcards"]) .ai-status:hover .ai-status-pill,:where(html[data-page="flashcards"])  .ai-status:focus .ai-status-pill { box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 8px 22px -8px rgba(79,70,229,.55); }
+        :where(html[data-page="flashcards"]) .ai-status:focus { outline: none; }
+        :where(html[data-page="flashcards"]) .ai-status-icon {
+            position: relative; display: inline-flex; align-items: center; justify-content: center;
+            width: 22px; height: 22px; border-radius: 9999px; color: #fff;
+            background: linear-gradient(135deg, #4F46E5, #10b981);
+        }
+        :where(html[data-page="flashcards"]) .ai-status-icon::after {
+            content: ''; position: absolute; right: -1px; bottom: -1px; width: 7px; height: 7px; border-radius: 9999px;
+            background: #10b981; border: 1.5px solid #fff; animation: ai-breathe 2.4s ease-in-out infinite;
+        }
+        html.dark:where([data-page="flashcards"]) .ai-status-icon::after { border-color: #1e2020; }
+        @keyframes ai-breathe { 0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.55); } 50% { box-shadow: 0 0 0 4px rgba(16,185,129,0); } }
+        :where(html[data-page="flashcards"]) .ai-status-divider { width: 1px; height: 14px; background: #E5E7EB; }
+        html.dark:where([data-page="flashcards"]) .ai-status-divider { background: #333535; }
+        :where(html[data-page="flashcards"]) .ai-status-fallback { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; color: #6B7280; }
+        html.dark:where([data-page="flashcards"]) .ai-status-fallback { color: #9ca3af; }
+        :where(html[data-page="flashcards"]) .ai-status-tip {
+            position: absolute; left: 0; top: calc(100% + 10px); z-index: 40; width: 260px; padding: 12px 14px;
+            border-radius: 14px; background: #fff; border: 1px solid #F3F4F6;
+            box-shadow: 0 18px 40px -12px rgba(17,17,17,.25);
+            opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .15s ease, transform .15s ease;
+        }
+        html.dark:where([data-page="flashcards"]) .ai-status-tip { background: #1e2020; border-color: #292a2a; }
+        :where(html[data-page="flashcards"]) .ai-status:hover .ai-status-tip,:where(html[data-page="flashcards"])  .ai-status:focus .ai-status-tip { opacity: 1; transform: translateY(0); }
+        @media (prefers-reduced-motion: reduce) { :where(html[data-page="flashcards"]) .ai-status-icon::after { animation: none; } }
+
+        /* ================= Flashcards study page ================= */
+        :where(html[data-page="flashcards"]) .fc-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 12px;
+            border-radius: 8px; border: 1px solid #E5E7EB; background: #fff; color: #374151; font-size: 13px; font-weight: 500;
+            transition: border-color .15s ease, color .15s ease, background .15s ease;
+        }
+        :where(html[data-page="flashcards"]) .fc-btn:hover { border-color: #A5B4FC; color: #4F46E5; }
+        :where(html[data-page="flashcards"]) .fc-btn svg { width: 15px; height: 15px; }
+        :where(html[data-page="flashcards"]) .fc-btn.primary { background: #4F46E5; border-color: #4F46E5; color: #fff; }
+        :where(html[data-page="flashcards"]) .fc-btn.primary:hover { background: #4338CA; color: #fff; }
+        html.dark:where([data-page="flashcards"]) .fc-btn { background: #1e2020; border-color: #292a2a; color: #d1d5db; }
+        html.dark:where([data-page="flashcards"]) .fc-btn:hover { border-color: #4F46E5; color: #c7d2fe; }
+        html.dark:where([data-page="flashcards"]) .fc-btn.primary { background: #4F46E5; border-color: #4F46E5; color: #fff; }
+
+        :where(html[data-page="flashcards"]) .fc-meta-chip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 8px; background: #F3F4F6; color: #4B5563; font-size: 12px; font-weight: 500; }
+        :where(html[data-page="flashcards"]) .fc-meta-chip svg { width: 13px; height: 13px; }
+        html.dark:where([data-page="flashcards"]) .fc-meta-chip { background: #1e2020; color: #9ca3af; }
+        :where(html[data-page="flashcards"]) .fc-ran { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px 0 4px; border-radius: 8px; font-size: 12px; font-weight: 600;
+            background: linear-gradient(#fff,#fff) padding-box, linear-gradient(120deg, rgba(79,70,229,.55), rgba(16,185,129,.55)) border-box; border: 1px solid transparent; color: #111; }
+        :where(html[data-page="flashcards"]) .fc-ran .ic { width: 18px; height: 18px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(135deg,#4F46E5,#10b981); }
+        :where(html[data-page="flashcards"]) .fc-ran .ic svg { width: 11px; height: 11px; }
+        html.dark:where([data-page="flashcards"]) .fc-ran { background: linear-gradient(#1e2020,#1e2020) padding-box, linear-gradient(120deg, rgba(129,140,248,.6), rgba(52,211,153,.5)) border-box; color: #fff; }
+
+        :where(html[data-page="flashcards"]) .fc-progress { height: 6px; border-radius: 9999px; background: #E5E7EB; overflow: hidden; }
+        :where(html[data-page="flashcards"]) .fc-progress > span { display: block; height: 100%; background: #4F46E5; border-radius: inherit; transition: width .3s ease; }
+        html.dark:where([data-page="flashcards"]) .fc-progress { background: #292a2a; }
+
+        /* The card: 3D flip */
+        :where(html[data-page="flashcards"]) .fc-stage { perspective: 1400px; }
+        :where(html[data-page="flashcards"]) .fc-card { position: relative; width: 100%; height: clamp(220px, calc(100vh - 380px), 340px); cursor: pointer; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.7,.2,1); outline: none; }
+        :where(html[data-page="flashcards"]) .fc-card.flipped { transform: rotateY(180deg); }
+        :where(html[data-page="flashcards"]) .fc-face {
+            position: absolute; inset: 0; display: flex; flex-direction: column; padding: 20px 24px;
+            border-radius: 16px; background: #fff; border: 1px solid #E5E7EB; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+            box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 20px 40px -24px rgba(79,70,229,.35);
+        }
+        :where(html[data-page="flashcards"]) .fc-face.back { transform: rotateY(180deg); border-color: #C7D2FE; }
+        :where(html[data-page="flashcards"]) .fc-card:focus-visible .fc-face { border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79,70,229,.25); }
+        html.dark:where([data-page="flashcards"]) .fc-face { background: #1e2020; border-color: #292a2a; box-shadow: 0 20px 40px -24px rgba(0,0,0,.6); }
+        html.dark:where([data-page="flashcards"]) .fc-face.back { border-color: rgba(129,140,248,.35); }
+        :where(html[data-page="flashcards"]) .fc-label { font-size: 12.5px; font-weight: 600; color: #9CA3AF; }
+        :where(html[data-page="flashcards"]) .fc-face.back .fc-label { color: #4F46E5; }
+        html.dark:where([data-page="flashcards"]) .fc-face.back .fc-label { color: #a5b4fc; }
+        /* Read aloud: speaker at the top right of each face; solid blue while it speaks */
+        :where(html[data-page="flashcards"]) .fc-face-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; margin: -6px -10px 0 0; }
+        :where(html[data-page="flashcards"]) .fc-speak { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; color: #6B7280; transition: background-color .15s, color .15s; }
+        :where(html[data-page="flashcards"]) .fc-speak[hidden] { display: none; }
+        :where(html[data-page="flashcards"]) .fc-speak svg { width: 18px; height: 18px; }
+        :where(html[data-page="flashcards"]) .fc-speak:hover { background: #F3F4F6; color: #111111; }
+        :where(html[data-page="flashcards"]) .fc-speak.on,:where(html[data-page="flashcards"])  .fc-speak.on:hover { background: #4F46E5; color: #fff; }
+        :where(html[data-page="flashcards"]) .fc-speak:focus-visible { outline: 2px solid #4F46E5; outline-offset: 2px; }
+        html.dark:where([data-page="flashcards"]) .fc-speak { color: #9ca3af; }
+        html.dark:where([data-page="flashcards"]) .fc-speak:hover { background: #292a2a; color: #fff; }
+        html.dark:where([data-page="flashcards"]) .fc-speak.on, html.dark:where([data-page="flashcards"]) .fc-speak.on:hover { background: #4F46E5; color: #fff; }
+        /* Speaking: icon turns into bouncing sound bars, with a soft pulse around the button */
+        :where(html[data-page="flashcards"]) .fc-speak .spk-eq { display: none; align-items: center; gap: 2px; height: 14px; }
+        :where(html[data-page="flashcards"]) .fc-speak.on svg { display: none; }
+        :where(html[data-page="flashcards"]) .fc-speak.on .spk-eq { display: inline-flex; }
+        :where(html[data-page="flashcards"]) .fc-speak.on { animation: spk-pulse 1.6s ease-out infinite; }
+        :where(html[data-page="flashcards"]) .spk-eq i { display: block; width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform: scaleY(.35); animation: spk-bar .9s ease-in-out infinite; }
+        :where(html[data-page="flashcards"]) .spk-eq i:nth-child(2) { animation-delay: -.45s; }
+        :where(html[data-page="flashcards"]) .spk-eq i:nth-child(3) { animation-delay: -.2s; }
+        :where(html[data-page="flashcards"]) .spk-eq i:nth-child(4) { animation-delay: -.65s; }
+        @keyframes spk-bar { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+        @keyframes spk-pulse { 0% { box-shadow: 0 0 0 0 rgba(79,70,229,.45); } 100% { box-shadow: 0 0 0 8px rgba(79,70,229,0); } }
+        @media (prefers-reduced-motion: reduce) {
+            :where(html[data-page="flashcards"]) .fc-speak.on { animation: none; }
+            :where(html[data-page="flashcards"]) .spk-eq i { animation: none; } :where(html[data-page="flashcards"]) .spk-eq i:nth-child(2) { transform: scaleY(.8); } :where(html[data-page="flashcards"]) .spk-eq i:nth-child(3) { transform: scaleY(1); } :where(html[data-page="flashcards"]) .spk-eq i:nth-child(4) { transform: scaleY(.55); }
+        }
+        :where(html[data-page="flashcards"]) .fc-text { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; overflow-y: auto; padding: 8px 4px; color: #111827; }
+        :where(html[data-page="flashcards"]) .fc-face.front .fc-text { font-family: var(--font-serif); font-size: 30px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
+        :where(html[data-page="flashcards"]) .fc-face.back .fc-text { font-size: 18px; line-height: 1.55; }
+        html.dark:where([data-page="flashcards"]) .fc-text { color: #fff; }
+        :where(html[data-page="flashcards"]) .fc-hint { font-size: 12px; color: #9CA3AF; text-align: center; }
+        :where(html[data-page="flashcards"]) .fc-hint kbd { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 1px 5px; border-radius: 4px; border: 1px solid #E5E7EB; }
+        html.dark:where([data-page="flashcards"]) .fc-hint kbd { border-color: #333535; }
+        @media (max-width: 639px) {
+            :where(html[data-page="flashcards"]) .fc-card { height: clamp(220px, calc(100vh - 400px), 300px); }
+            :where(html[data-page="flashcards"]) .fc-face.front .fc-text { font-size: 22px; }
+            :where(html[data-page="flashcards"]) .fc-face.back .fc-text { font-size: 16px; }
+        }
+        @media (prefers-reduced-motion: reduce) { :where(html[data-page="flashcards"]) .fc-card { transition: none; } }
+
+        :where(html[data-page="flashcards"]) .fc-rate { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; border: 1px solid; transition: background .15s ease; }
+        :where(html[data-page="flashcards"]) .fc-rate svg { width: 16px; height: 16px; }
+        :where(html[data-page="flashcards"]) .fc-rate.learning { color: #111827; border-color: #E5E7EB; background: #fff; }
+        :where(html[data-page="flashcards"]) .fc-rate.learning svg { color: #B45309; }
+        :where(html[data-page="flashcards"]) .fc-rate.learning:hover { border-color: #B45309; }
+        :where(html[data-page="flashcards"]) .fc-rate.know { color: #111827; border-color: #E5E7EB; background: #fff; }
+        :where(html[data-page="flashcards"]) .fc-rate.know svg { color: #047857; }
+        :where(html[data-page="flashcards"]) .fc-rate.know:hover { border-color: #047857; }
+        html.dark:where([data-page="flashcards"]) .fc-rate.learning { color: #f3f4f6; border-color: #2f3131; background: #1e2020; }
+        html.dark:where([data-page="flashcards"]) .fc-rate.learning svg { color: #fcd34d; }
+        html.dark:where([data-page="flashcards"]) .fc-rate.know { color: #f3f4f6; border-color: #2f3131; background: #1e2020; }
+        html.dark:where([data-page="flashcards"]) .fc-rate.know svg { color: #6ee7b7; }
+        :where(html[data-page="flashcards"]) .fc-rate kbd { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; opacity: .6; }
+        :where(html[data-page="flashcards"]) .fc-nav { width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #E5E7EB; background: #fff; color: #374151; }
+        :where(html[data-page="flashcards"]) .fc-nav:hover:not(:disabled) { border-color: #A5B4FC; color: #4F46E5; }
+        :where(html[data-page="flashcards"]) .fc-nav:disabled { opacity: .35; cursor: default; }
+        html.dark:where([data-page="flashcards"]) .fc-nav { background: #1e2020; border-color: #292a2a; color: #d1d5db; }
+        @media (max-width: 400px) { :where(html[data-page="flashcards"]) .fc-rate { padding: 0 11px; font-size: 13px; } }
+
+        :where(html[data-page="flashcards"]) .fc-list-item { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; padding: 14px 16px; border-bottom: 1px solid #F3F4F6; font-size: 14px; }
+        :where(html[data-page="flashcards"]) .fc-list-item:last-child { border-bottom: 0; }
+        html.dark:where([data-page="flashcards"]) .fc-list-item { border-color: #292a2a; }
+        :where(html[data-page="flashcards"]) .fc-dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; margin-right: 8px; vertical-align: middle; background: #D1D5DB; }
+        html.dark:where([data-page="flashcards"]) .fc-dot { background: #4b5563; }
+        :where(html[data-page="flashcards"]) .fc-dot.know, html.dark:where([data-page="flashcards"]) .fc-dot.know { background: #10B981; } :where(html[data-page="flashcards"]) .fc-dot.learning, html.dark:where([data-page="flashcards"]) .fc-dot.learning { background: #F59E0B; }  /* html.dark keeps the status colour over the grey dark-mode default */
+        /* Study toolbar: counts | numbered circles | ‹ n / total ›, all in one bar (replaces the long progress bar).
+           Circle states: plain = not reached, solid blue = done, blue ring = where you are. */
+        :where(html[data-page="flashcards"]) .fc-tb { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr); align-items: center; gap: 12px;
+                 min-height: 52px; padding: 6px; border: 1px solid #E5E7EB; border-radius: 14px; background: #fff; }
+        html.dark:where([data-page="flashcards"]) .fc-tb { background: #1e2020; border-color: #292a2a; }
+        :where(html[data-page="flashcards"]) .fc-tb-stats { display: flex; align-items: center; gap: 14px; padding-left: 8px; font-size: 13px; color: #6B7280; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        html.dark:where([data-page="flashcards"]) .fc-tb-stats { color: #9ca3af; }
+        :where(html[data-page="flashcards"]) .fc-tb-stats .fc-dot { margin-right: 6px; }
+        :where(html[data-page="flashcards"]) .fc-tb-step { justify-self: end; display: flex; align-items: center; gap: 2px; padding-left: 10px; border-left: 1px solid #E5E7EB; }
+        html.dark:where([data-page="flashcards"]) .fc-tb-step { border-color: #292a2a; }
+        :where(html[data-page="flashcards"]) .fc-tb-pos { min-width: 52px; text-align: center; font-size: 13px; font-weight: 600; color: #111111; font-variant-numeric: tabular-nums; }
+        html.dark:where([data-page="flashcards"]) .fc-tb-pos { color: #fff; }
+        :where(html[data-page="flashcards"]) .fc-tb-arrow { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: #4B5563; transition: background-color .15s, color .15s; }
+        :where(html[data-page="flashcards"]) .fc-tb-arrow:hover:not(:disabled) { background: #F3F4F6; color: #111111; }
+        :where(html[data-page="flashcards"]) .fc-tb-arrow:disabled { color: #D1D5DB; cursor: default; }
+        :where(html[data-page="flashcards"]) .fc-tb-arrow svg { width: 16px; height: 16px; }
+        html.dark:where([data-page="flashcards"]) .fc-tb-arrow { color: #9ca3af; }
+        html.dark:where([data-page="flashcards"]) .fc-tb-arrow:hover:not(:disabled) { background: #292a2a; color: #fff; }
+        html.dark:where([data-page="flashcards"]) .fc-tb-arrow:disabled { color: #4b5563; }
+        :where(html[data-page="flashcards"]) .fc-tb-arrow:focus-visible,:where(html[data-page="flashcards"])  .jump button:focus-visible { outline: 2px solid #4F46E5; outline-offset: 2px; }
+
+        :where(html[data-page="flashcards"]) .jump { display: flex; gap: 6px; overflow-x: auto; padding: 4px; scrollbar-width: none; }
+        :where(html[data-page="flashcards"]) .jump::-webkit-scrollbar { display: none; }
+        :where(html[data-page="flashcards"]) .jump > :first-child { margin-left: auto; } :where(html[data-page="flashcards"]) .jump > :last-child { margin-right: auto; }  /* centred, never clipped on the left */
+        :where(html[data-page="flashcards"]) .jump button { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9999px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+                       color: #6B7280; background: #F3F4F6; transition: background-color .15s, color .15s, box-shadow .15s; }
+        :where(html[data-page="flashcards"]) .jump button:hover { background: #E5E7EB; color: #111111; }
+        :where(html[data-page="flashcards"]) .jump button.done { background: #4F46E5; color: #fff; }
+        :where(html[data-page="flashcards"]) .jump button.done:hover { background: #4338CA; }
+        :where(html[data-page="flashcards"]) .jump button.on { background: #fff; color: #4F46E5; box-shadow: inset 0 0 0 2px #4F46E5; }
+        :where(html[data-page="flashcards"]) .jump button.on.done { background: #4F46E5; color: #fff; box-shadow: inset 0 0 0 2px #4F46E5, inset 0 0 0 4px #fff; }
+        html.dark:where([data-page="flashcards"]) .jump button { background: #292a2a; color: #9ca3af; }
+        html.dark:where([data-page="flashcards"]) .jump button:hover { background: #3a3c3c; color: #fff; }
+        html.dark:where([data-page="flashcards"]) .jump button.done { background: #4F46E5; color: #fff; }
+        html.dark:where([data-page="flashcards"]) .jump button.on { background: #1e2020; color: #a5b4fc; box-shadow: inset 0 0 0 2px #6366F1; }
+        html.dark:where([data-page="flashcards"]) .jump button.on.done { background: #4F46E5; color: #fff; box-shadow: inset 0 0 0 2px #4F46E5, inset 0 0 0 4px #1e2020; }
+
+        /* Status dot on a done circle: green = known / right, amber = still learning, red = wrong.
+           The ring in the bar colour keeps it readable on the blue. */
+        :where(html[data-page="flashcards"]) .jump button { position: relative; }
+        :where(html[data-page="flashcards"]) .jump button::after { content: ""; position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 9999px; box-shadow: 0 0 0 2px #fff; display: none; }
+        html.dark:where([data-page="flashcards"]) .jump button::after { box-shadow: 0 0 0 2px #1e2020; }
+        :where(html[data-page="flashcards"]) .jump button.know::after,:where(html[data-page="flashcards"])  .jump button.right::after { display: block; background: #10B981; }
+        :where(html[data-page="flashcards"]) .jump button.learning::after { display: block; background: #F59E0B; }
+        :where(html[data-page="flashcards"]) .jump button.wrong::after { display: block; background: #EF4444; }
+        /* Phones: circles fill the top row of the bar, counts and ‹ n / total › underneath */
+        @media (max-width: 639px) {
+            :where(html[data-page="flashcards"]) .fc-tb { grid-template-columns: 1fr auto; padding: 6px; row-gap: 4px; }
+            :where(html[data-page="flashcards"]) .fc-tb .jump { grid-column: 1 / -1; grid-row: 1; gap: 4px; }
+            :where(html[data-page="flashcards"]) .fc-tb .jump button { flex: 1 0 28px; width: auto; max-width: 40px; height: 30px; }
+        }
+        @media (max-width: 639px) { :where(html[data-page="flashcards"]) .fc-list-item { grid-template-columns: 1fr; gap: 4px; } }
+
+        :where(html[data-page="flashcards"]) .fc-skel { border-radius: 8px; background: linear-gradient(90deg, #F3F4F6 25%, #E5E7EB 50%, #F3F4F6 75%); background-size: 200% 100%; animation: fc-shimmer 1.2s infinite; }
+        html.dark:where([data-page="flashcards"]) .fc-skel { background: linear-gradient(90deg, #1e2020 25%, #292a2a 50%, #1e2020 75%); background-size: 200% 100%; }
+        @keyframes fc-shimmer { to { background-position: -200% 0; } }
+    

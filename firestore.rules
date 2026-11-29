@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Scholia keeps one thing in Firestore: each user's study library, at users/{uid}/library/{id}.
+// Only its owner (a guest or an email account, see src/lib/auth.ts) can read or change it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/library/{itemId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function validItem() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['type', 'title', 'meta', 'progress', 'where', 'savedAt', 'updatedAt', 'data'])
+          && d.keys().hasAll(['type', 'title', 'savedAt', 'updatedAt', 'data'])
+          && d.type in ['learn', 'summary', 'quiz', 'flashcards']
+          && d.title is string && d.title.size() <= 300
+          && d.data is string && d.data.size() <= 900000
+          && d.savedAt is string && d.updatedAt is string
+          && (!('progress' in d) || d.progress == null || (d.progress is number && d.progress >= 0 && d.progress <= 100));
+      }
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner() && validItem();
+    }
+
+    // Everything else is closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
