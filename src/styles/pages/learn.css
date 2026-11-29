@@ -621,6 +621,8 @@ html.dark:where([data-page="learn"]) {
   .ln-part-h { margin-top: 4px; font: 500 1.6rem/1.15 var(--font-app-sans), system-ui, sans-serif; letter-spacing: -0.01em; color: var(--ln-text); text-wrap: balance; }
   .ln-part-goal { margin-top: 6px; font-size: 15px; line-height: 1.55; color: var(--ln-muted); }
   .ln-part-tag { padding: 2px 8px; border-radius: 9999px; border: 1px solid var(--ln-line); font-size: 10.5px; letter-spacing: 0; text-transform: none; color: var(--ln-muted); }
+  .ln-part-where { display: inline-flex; align-items: center; gap: 4px; }
+  .ln-part-where svg { width: 11px; height: 11px; }
   .ln-blocks > * + * { margin-top: 18px; }
   /* Code and table cards come with margin: 0 from rich.css (shared with the other tools); keep the gap here */
   .ln-blocks > .ln-code:not(:first-child), .ln-blocks > .ln-table:not(:first-child) { margin-top: 18px; }

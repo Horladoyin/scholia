@@ -318,7 +318,7 @@ export function LearnView() {
                 {(many ? roadmap.hook : outline?.hook || roadmap.hook) && <p className="ln-hook">{many ? roadmap.hook : outline?.hook || roadmap.hook}</p>}
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <RanBadge
-                    where={anyCloud && !anyDevice ? "cloud" : where}
+                    where={anyDevice ? "device" : anyCloud ? "cloud" : where}
                     title={`Where this ${many ? "course" : "lesson"} was written`}
                     device={anyCloud && anyDevice ? "Written on-device and in the cloud" : "Written on-device"}
                     cloud="Written in the cloud"

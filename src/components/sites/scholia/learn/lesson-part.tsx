@@ -6,6 +6,8 @@ import type { PartState } from "@/hooks/use-lesson";
 import { Bold, Speaker } from "@/components/sites/scholia/result/result-parts";
 import { DiagramFigure } from "./diagram";
 import { CodeBlock, TableBlock, TeXBlock } from "@/components/sites/scholia/rich/rich-text";
+import { ChipIcon, CloudIcon } from "@/components/sites/scholia/icons";
+import { useSettings } from "@/hooks/use-settings";
 
 const svg = (children: ReactNode) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -182,6 +184,7 @@ const defineKind = (term: string) => {
 };
 
 export function LessonPartCard({ index, heading, part, state, picked, rewriting, error, speaking, canSpeak, onSpeak, onPick, onRewrite, onRetry }: LessonPartProps) {
+  const { settings } = useSettings();
   return (
     <section id={`part-${index + 1}`} className="ln-part" aria-busy={state === "writing" || !!rewriting}>
       <header className="ln-part-head">
@@ -189,6 +192,12 @@ export function LessonPartCard({ index, heading, part, state, picked, rewriting,
           <p className="ln-part-k">
             Part {index + 1}
             {part?.simpler && <span className="ln-part-tag">Explained another way</span>}
+            {part && settings.showRunBadge !== false && (
+              <span className="ln-part-tag ln-part-where" title={part.stalled ? `Gemini Nano ${part.stalled}, so this part was written in the cloud` : undefined}>
+                {part.where === "cloud" ? <CloudIcon /> : <ChipIcon />}
+                {part.where === "cloud" ? (part.stalled ? "Cloud, after Gemini Nano stalled" : "Cloud") : "On-device"}
+              </span>
+            )}
           </p>
           <h2 className="ln-part-h">{heading}</h2>
         </div>

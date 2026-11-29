@@ -16,6 +16,12 @@ const RC_DEFAULTS = {
   lesson_max_parts: "4",
   /** Most topics a Learn course's roadmap can have (4 to 20); a bigger subject groups neighbouring members, never drops them */
   course_max_topics: "12",
+  /** Longest Gemini Nano may take on one lesson part before the cloud writes it (seconds; plans get two thirds) */
+  device_time_limit_s: "90",
+  /** Times Gemini Nano may get stuck in one Learn course before the rest of it is written in the cloud */
+  device_max_stalls: "2",
+  /** Most topics a course planned on the device can have (each is written by Gemini Nano later) */
+  device_course_max_topics: "8",
   /** Gemini TTS model for the speaker buttons (cloud only) */
   tts_model: "gemini-3.1-flash-tts-preview",
 } as const;

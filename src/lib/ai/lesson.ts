@@ -1,5 +1,5 @@
 import type { CourseRoadmap, Diagram, DiagramItem, DiagramType, GraphSpec, LessonBlock, LessonCheck, LessonOutline, LessonPart, SavedCourse, SavedLesson, Where } from "@/types";
-import { generateJson, type JsonSchema, type Preference } from "@/lib/ai/hybrid";
+import { deviceLimitMs, generateJson, type JsonSchema, type Preference } from "@/lib/ai/hybrid";
 import { arr, choiceQuestion, choiceSchema, clean, isObj, language, material, wholeSentences, type Generated, type Options } from "@/lib/ai/study";
 import { rcNumber } from "@/lib/remote-config";
 import { compileExpression } from "@/lib/math-expr";
@@ -116,7 +116,32 @@ const PART_SCHEMA = (withCheck: boolean): JsonSchema => ({
   },
 });
 
+/** Gemini Nano writes a part without a diagram (its diagram code rarely draws); the cloud adds one when online */
+const DEVICE_PART_SCHEMA = (withCheck: boolean): JsonSchema => {
+  const s = PART_SCHEMA(withCheck).schema as { properties: Record<string, unknown>; required: string[] };
+  const { diagram: _diagram, ...properties } = s.properties;
+  void _diagram;
+  return { id: `lesson-part-device-v1${withCheck ? "" : "-nocheck"}`, schema: { ...s, properties } };
+};
+
+const PART_DIAGRAM_SCHEMA: JsonSchema = { id: "lesson-part-diagram-v1", schema: { type: "object", properties: { diagram: DIAGRAM_SCHEMA } } };
+
 // ---------- prompt pieces ----------
+
+/** Gemini Nano's lesson prompts: the same jobs in far fewer words, so it starts fast and follows them */
+const DEVICE_SYSTEM =
+  "You are Scholia, writing study lessons for students. Be accurate and clear: plain language, short sentences, real examples with names or numbers. Never invent facts. Write titles and headings in normal capitalisation. Reply only with JSON that matches the schema.";
+
+const DEVICE_BLOCK_RULES = `blocks: 3–5, in teaching order. kind:
+- text: 2–4 sentences on one idea. **Bold** a key term the first time it appears.
+- define: text is a technical term alone; note is its standard definition in one sentence.
+- list: text is a lead-in ending with a colon; steps are 2–6 short items.
+- example: one concrete case with real names or numbers.
+- remember: the one sentence worth keeping.
+- formula: text is the formula in LaTeX without $; note says what each symbol means.
+- steps: a worked example: text is the problem, steps are 2–6 short steps.
+- code: only for programming: text is the code, note is the language.
+Start with a text block saying what this idea is and where it fits in the subject. Write about the subject, never "this part" or "we will". Don't repeat earlier parts. Maths in LaTeX between $ signs.`;
 
 const BLOCK_RULES = `blocks: 3–6, in teaching order. kind:
 - text: 2–4 sentences explaining one idea. **Bold** a key term the first time it appears.
@@ -219,7 +244,12 @@ function libCode(type: string, lines: string[]): string | null {
   if (!ls.length || ls.length > 40) return null;
   if (type === "mermaid") {
     const kept = ls.filter((l) => !/^\s*(%%|style\b|classDef\b|class\b|linkStyle\b|click\b)/.test(l));
+    // A small model often runs the first node onto the header line ("flowchart LRS[…", "flowchart TD A --> B"): split it off
+    const head = /^\s*((?:flowchart|graph)\s+(?:LR|RL|TD|TB|BT))(?:\s+|(?=[A-Za-z0-9_]+\s*[[({>-]))(\S.*)$/.exec(kept[0] || "");
+    if (head) kept.splice(0, 1, head[1], `  ${head[2]}`);
     if (!MERMAID_KINDS.test(kept[0]?.trim() || "")) return null;
+    // A header alone ("flowchart LR") draws an empty box
+    if (kept.length < 2) return null;
     const code = kept.join("\n");
     return code.length <= 2500 ? code : null;
   }
@@ -406,15 +436,19 @@ function toBlocks(raw: unknown): LessonBlock[] {
     .filter((b): b is LessonBlock => !!b)
     .slice(0, 6);
   const diagram = toDiagram(raw.diagram);
+  return diagram ? withDiagram(blocks, diagram) : blocks;
+}
+
+/** The blocks with the diagram placed after the opening text and its definitions, so terms come before the picture */
+function withDiagram(blocks: LessonBlock[], diagram: Diagram): LessonBlock[] {
   // A comparison drawn next to a table of the same comparison says it twice; the table holds more
-  const twice = diagram?.type === "compare" && blocks.some((b) => b.kind === "table");
-  if (diagram && blocks.length && !twice) {
-    // After the opening text and the definitions that follow it, so terms are defined before the picture
-    let at = Math.max(1, blocks.findIndex((b) => b.kind === "text") + 1);
-    while (blocks[at]?.kind === "define") at++;
-    blocks.splice(Math.min(at, blocks.length), 0, { kind: "diagram", diagram });
-  }
-  return blocks;
+  const twice = diagram.type === "compare" && blocks.some((b) => b.kind === "table");
+  if (!blocks.length || twice) return blocks;
+  const out = [...blocks];
+  let at = Math.max(1, out.findIndex((b) => b.kind === "text") + 1);
+  while (out[at]?.kind === "define") at++;
+  out.splice(Math.min(at, out.length), 0, { kind: "diagram", diagram });
+  return out;
 }
 
 /**
@@ -495,7 +529,17 @@ If the request contains notes or material, cover that material, all of it; other
 
 Request:
 ${material(input, 5000)}`;
-  return generateJson<unknown>(prompt, ROADMAP_SCHEMA(n), { system: SYSTEM, prefer, signal }).then((res) => {
+  // On the device: fewer topics (each is written by Nano later) and the rules that matter most
+  const dn = Math.min(n, Math.max(2, Math.round(rcNumber("device_course_max_topics")) || 8));
+  const devicePrompt = `Plan a course for this request: topics the student learns one at a time. ${language(o)} ${level(o)}
+- title: under 8 words
+- topic: what it's about, in 2–5 lowercase words
+- hook: one sentence on why it matters in real life
+- topics: 1 to ${dn}, in teaching order, each with a heading (under 8 words) and a goal (one sentence starting with a verb). A narrow question is 1–2 topics; a whole subject gets one topic per main idea. Topic 1 introduces the subject as a whole. For a sequence, start the heading with its place, e.g. "Stage 1: Light reactions".
+
+Request:
+${material(input, 2500)}`;
+  return generateJson<unknown>({ device: devicePrompt, cloud: prompt }, { device: ROADMAP_SCHEMA(dn), cloud: ROADMAP_SCHEMA(n) }, { system: { device: DEVICE_SYSTEM, cloud: SYSTEM }, prefer, signal, deviceLimitMs: deviceLimitMs(2 / 3) }).then((res) => {
     const raw = res.data;
     if (!isObj(raw)) throw empty("course plan");
     const topics = arr(raw.topics)
@@ -503,7 +547,7 @@ ${material(input, 5000)}`;
       .filter((p) => p.heading)
       .slice(0, n);
     if (!topics.length) throw empty("course plan");
-    return { data: { title: clean(raw.title) || "Your course", topic: clean(raw.topic) || "this topic", hook: clean(raw.hook), topics }, where: res.where, fellBack: res.fellBack };
+    return { data: { title: clean(raw.title) || "Your course", topic: clean(raw.topic) || "this topic", hook: clean(raw.hook), topics }, where: res.where, fellBack: res.fellBack, ms: res.ms, stalled: res.stalled };
   });
 }
 
@@ -552,7 +596,17 @@ If the request contains notes or material, teach ${many ? "the part of it this t
 
 Request:
 ${material(input, 5000)}`;
-  return generateJson<unknown>(prompt, OUTLINE_SCHEMA(min, max), { system: SYSTEM, prefer, signal }).then((res) => {
+  const before = course.topics.slice(0, index).map((x) => x.heading);
+  const devicePrompt = `Plan a short lesson. ${language(o)} ${level(o)}
+${many ? `It is topic ${index + 1} of ${course.topics.length} of the course "${course.title}": ${t.heading}. Goal: ${t.goal}\n${before.length ? `Already learned: ${before.join("; ")}. Don't teach those again.\n` : ""}` : ""}- title: ${many ? `"${t.heading}", exactly` : "clear and specific, under 8 words"}
+- topic: what it's about, in 2–5 lowercase words
+- hook: one sentence on why it matters in real life
+- parts: ${min}–${max} parts in teaching order, each with a heading (under 8 words) and a goal (one sentence starting with a verb). Part 1 ${index === 0 || !many ? "introduces the subject: what it is, what it's for, where the student meets it" : `says how this topic follows from "${prev?.heading || ""}", then what it is`}. When the topic has members (types, stages, laws…), part 1 names them all and later parts take one each.
+- terms: up to 4 technical terms it teaches, each with its standard one-line definition
+
+Request:
+${material(input, 2500)}`;
+  return generateJson<unknown>({ device: devicePrompt, cloud: prompt }, OUTLINE_SCHEMA(min, max), { system: { device: DEVICE_SYSTEM, cloud: SYSTEM }, prefer, signal, deviceLimitMs: deviceLimitMs(2 / 3) }).then((res) => {
     const raw = res.data;
     if (!isObj(raw)) throw empty("lesson plan");
     const parts = arr(raw.parts)
@@ -566,7 +620,7 @@ ${material(input, 5000)}`;
     // A course topic keeps its roadmap name (the learner saw it on the roadmap); only a lone lesson takes the model's title
     const outline: LessonOutline = { title: (many && t?.heading) || clean(raw.title) || t?.heading || "Your lesson", topic: clean(raw.topic) || "this topic", hook: clean(raw.hook), parts, terms };
     if (many) outline.course = { title: course.title, index, topics: course.topics.map((x) => x.heading) };
-    return { data: outline, where: res.where, fellBack: res.fellBack };
+    return { data: outline, where: res.where, fellBack: res.fellBack, ms: res.ms, stalled: res.stalled };
   });
 }
 
@@ -600,10 +654,49 @@ ${CHECK_RULES}
 
 The student's request (teach from it if it has notes):
 ${material(input, 3000)}`;
-  const res = await generateJson<unknown>(prompt, PART_SCHEMA(true), { system: SYSTEM, prefer, signal });
-  const blocks = await checkedDiagram(toBlocks(res.data), outline, i, o, prefer, signal);
+  const devicePrompt = `Write part ${i + 1} of ${outline.parts.length} of the lesson "${outline.title}": ${p.heading}. Goal: ${p.goal}
+${language(o)} ${level(o)}
+The lesson's parts:
+${planText(outline)}
+${i === 0 ? `This is the opening part: introduce "${outline.topic}" to someone meeting it for the first time: what it is, what it's for, where they meet it in real life.\n` : ""}
+${DEVICE_BLOCK_RULES}
+
+${CHECK_RULES}
+
+The student's request:
+${material(input, 1500)}`;
+  const res = await generateJson<unknown>({ device: devicePrompt, cloud: prompt }, { device: DEVICE_PART_SCHEMA(true), cloud: PART_SCHEMA(true) }, { system: { device: DEVICE_SYSTEM, cloud: SYSTEM }, prefer, signal });
+  const blocks = await finishBlocks(toBlocks(res.data), res.where, outline, i, o, prefer, signal);
   if (!blocks.length) throw empty("lesson part");
-  return { heading: p.heading, blocks, check: isObj(res.data) ? toCheck(res.data.check) : undefined, where: res.where };
+  return { heading: p.heading, blocks, check: isObj(res.data) ? toCheck(res.data.check) : undefined, where: res.where, ...(res.stalled ? { stalled: res.stalled } : {}) };
+}
+
+/**
+ * A written part's diagram. The cloud's own goes through the drawing check. A part Gemini Nano wrote has none
+ * (its diagram code rarely draws), so when the cloud can be reached, it draws one for the part; offline, and
+ * with "On-device only", the part goes out without.
+ */
+async function finishBlocks(blocks: LessonBlock[], where: Where, outline: LessonOutline, i: number, o: Options, prefer: Preference, signal?: AbortSignal): Promise<LessonBlock[]> {
+  if (where === "cloud") return checkedDiagram(blocks, outline, i, o, prefer === "device-only" ? prefer : "cloud", signal);
+  if (prefer === "device-only" || !blocks.length || (typeof navigator !== "undefined" && !navigator.onLine)) return blocks;
+  const p = outline.parts[i];
+  const prompt = `Lesson "${outline.title}", part ${i + 1}: ${p?.heading || ""}. ${language(o)}
+The part:
+${material(partText({ heading: p?.heading || "", blocks, where }), 2500)}
+
+Add one diagram to go with this part, only when a picture teaches it better than words; otherwise leave diagram out.
+
+${DIAGRAM_RULES}`;
+  try {
+    const res = await generateJson<unknown>(prompt, PART_DIAGRAM_SCHEMA, { system: SYSTEM, prefer: "cloud", signal });
+    const diagram = isObj(res.data) ? toDiagram(res.data.diagram) : null;
+    if (!diagram) return blocks;
+    return checkedDiagram(withDiagram(blocks, diagram), outline, i, o, "cloud", signal);
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    // No diagram is fine: the part is complete without one
+    return blocks;
+  }
 }
 
 /** A part's text, for rewriting it or for the study chat */
@@ -642,8 +735,16 @@ ${BLOCK_RULES}
 
 ${DIAGRAM_RULES}
 ${how === "simpler" ? `\n${CHECK_RULES}` : ""}`;
-  const res = await generateJson<unknown>(prompt, PART_SCHEMA(how === "simpler"), { system: SYSTEM, prefer });
-  const blocks = await checkedDiagram(toBlocks(res.data), outline, i, o, prefer);
+  const devicePrompt = `Lesson "${outline.title}", part ${i + 1}: ${part.heading}. ${language(o)} ${level(o)}
+The part as it is now:
+${material(partText(part), 2000)}
+
+${ask}
+
+${DEVICE_BLOCK_RULES}
+${how === "simpler" ? `\n${CHECK_RULES}` : ""}`;
+  const res = await generateJson<unknown>({ device: devicePrompt, cloud: prompt }, { device: DEVICE_PART_SCHEMA(how === "simpler"), cloud: PART_SCHEMA(how === "simpler") }, { system: { device: DEVICE_SYSTEM, cloud: SYSTEM }, prefer });
+  const blocks = await finishBlocks(toBlocks(res.data), res.where, outline, i, o, prefer);
   if (!blocks.length) throw empty(how === "simpler" ? "new explanation" : "deeper explanation");
   return { blocks, check: how === "simpler" && isObj(res.data) ? toCheck(res.data.check) : undefined, where: res.where };
 }

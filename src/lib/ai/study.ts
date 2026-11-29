@@ -14,6 +14,10 @@ export interface Generated<T> {
   data: T;
   where: Where;
   fellBack: boolean;
+  /** How long the answer that was used took (ms) */
+  ms?: number;
+  /** Why Gemini Nano was stopped before the cloud wrote it, when it was */
+  stalled?: string;
 }
 
 // ---------- shared helpers ----------
@@ -116,11 +120,17 @@ ${where} may also hold ONE block after its sentence, on new lines:
 - one chemical compound: ${F}molecule, then its SMILES string like "CCO", then ${F}
 Use a block only when the topic really needs one: a jsxgraph for a function or geometry or forces, code for programming, mermaid for how things connect, a molecule for a compound, a table to compare. Most items need none.`;
 
+/** Gemini Nano's version: inline formatting only. Its drawing and table code rarely renders, and short rules keep it fast. */
+const DEVICE_RICH = "Formatting: maths in LaTeX between $ signs (e.g. $x^2 - 4$), code in backticks. Plain sentences otherwise.";
+
+/** The device prompt: the cloud prompt with its long formatting rules swapped for the short ones */
+const forDevice = (prompt: string, rules: string): { device: string; cloud: string } => ({ device: prompt.replace(rules, DEVICE_RICH), cloud: prompt });
+
 const empty = (what: string) => new Error(`The AI's ${what} came back empty. Try again, or add more detail.`);
 
-async function run<T>(prompt: string, schema: JsonSchema, prefer: Preference, check: (raw: unknown) => T): Promise<Generated<T>> {
+async function run<T>(prompt: { device: string; cloud: string }, schema: JsonSchema, prefer: Preference, check: (raw: unknown) => T): Promise<Generated<T>> {
   const res = await generateJson<unknown>(prompt, schema, { system: SYSTEM, prefer });
-  return { data: check(res.data), where: res.where, fellBack: res.fellBack };
+  return { data: check(res.data), where: res.where, fellBack: res.fellBack, ms: res.ms, stalled: res.stalled };
 }
 
 // ---------- Summary ----------
@@ -159,7 +169,7 @@ ${richRules("A point")}
 
 Material:
 ${material(input)}`;
-  return run(prompt, SUMMARY_SCHEMA, prefer, (raw): SummaryData => {
+  return run(forDevice(prompt, richRules("A point")), SUMMARY_SCHEMA, prefer, (raw): SummaryData => {
     if (!isObj(raw)) throw empty("summary");
     const points = arr(raw.points)
       .map((p): [number, string] => (isObj(p) ? [Math.min(3, Math.max(1, Math.round(Number(p.level)) || 2)), clean(p.text)] : [0, ""]))
@@ -223,7 +233,7 @@ ${richRules("A question")} Options and explanations: inline formatting only.
 
 Material:
 ${material(input)}`;
-  return run(prompt, QUIZ_SCHEMA(n), prefer, (raw): GeneratedQuiz => {
+  return run(forDevice(prompt, richRules("A question")), QUIZ_SCHEMA(n), prefer, (raw): GeneratedQuiz => {
     if (!isObj(raw)) throw empty("quiz");
     const items = arr(raw.questions)
       .map((q) => ({ q: toQuestion(q), tag: isObj(q) ? clean(q.subtopic) : "" }))
@@ -275,7 +285,7 @@ ${richRules("The back of a card")} The front: inline formatting only.
 
 Material:
 ${material(input)}`;
-  return run(prompt, DECK_SCHEMA(n), prefer, (raw): GeneratedDeck => {
+  return run(forDevice(prompt, richRules("The back of a card")), DECK_SCHEMA(n), prefer, (raw): GeneratedDeck => {
     if (!isObj(raw)) throw empty("flashcards");
     const seen = new Set<string>();
     const cards = arr(raw.cards)

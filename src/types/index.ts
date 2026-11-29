@@ -200,6 +200,8 @@ export interface LessonPart {
   where: Where;
   /** Rewritten with "Explain it another way" */
   simpler?: boolean;
+  /** Why Gemini Nano was stopped before the cloud wrote it, when it was */
+  stalled?: string;
 }
 
 /** The plan: written first, then each part */

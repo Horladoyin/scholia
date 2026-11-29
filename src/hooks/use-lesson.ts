@@ -6,9 +6,13 @@ import { useRouter } from "next/navigation";
 import { readJson, remove } from "@/lib/storage";
 import { itemPath, requestKey } from "@/lib/routes";
 import { hybridConfigured } from "@/lib/ai/hybrid";
+import { rcNumber } from "@/lib/remote-config";
 import { generateCourseRoadmap, generateLessonOutline, generateLessonPart, lessonToCourse, rewriteLessonPart } from "@/lib/ai/lesson";
 import { friendly, preferFor, type StudyRequest } from "@/hooks/use-study-request";
 import { findInLibrary, onLibraryChange, saveToLibrary, setLibraryProgress, updateLibraryRequest } from "@/lib/library";
+
+/** Remote Config `device_max_stalls` (1–10) */
+const maxStalls = () => Math.min(10, Math.max(1, Math.round(rcNumber("device_max_stalls")) || 2));
 
 /** "offline": waiting for the connection to come back (no on-device model here); written as soon as it does */
 export type PartState = "idle" | "writing" | "ready" | "error" | "offline";
@@ -157,6 +161,20 @@ export function useLesson(id: string | null | undefined) {
     };
   }, []);
   const writing = useRef(false);
+  /**
+   * Times Gemini Nano got stuck or ran too long in this course. After two, the rest of the course is written in
+   * the cloud (unless the user keeps it on the device), so the learner isn't left waiting on every part.
+   */
+  const stalls = useRef(0);
+  const preferNow = useCallback(() => {
+    const p = preferFor(saved.current);
+    return p === "device" && stalls.current >= maxStalls() ? "cloud" : p;
+  }, []);
+  const noteStall = useCallback((why: string | undefined) => {
+    if (!why) return;
+    stalls.current++;
+    if (stalls.current === maxStalls() && preferFor(saved.current) === "device") console.info(`[Scholia] Gemini Nano got stuck ${maxStalls()} times (last: ${why}) in this course, so the rest is written in the cloud`);
+  }, []);
 
   const persist = useCallback((s: LessonState) => {
     if (!s.roadmap || !s.roadmapWhere) return;
@@ -204,12 +222,13 @@ export function useLesson(id: string | null | undefined) {
         if (!job) return;
         const { t } = job;
         const o = saved.current.options || {};
-        const prefer = preferFor(saved.current);
+        const prefer = preferNow();
         if (job.kind === "plan") {
           setTopic(t, (x) => ({ ...x, phase: "planning", error: "" }));
           try {
             const res = await generateLessonOutline(s.input, o, prefer, undefined, s.roadmap, t);
             if (!mounted.current || id !== run.current) return;
+            noteStall(res.stalled);
             const n = res.data.parts.length;
             setTopic(t, () => ({ phase: "ready", outline: res.data, outlineWhere: res.where, parts: Array(n).fill(null), states: Array(n).fill("idle"), answers: Array(n).fill(null), error: "" }));
             persist(live.current);
@@ -232,6 +251,7 @@ export function useLesson(id: string | null | undefined) {
         try {
           const part = await generateLessonPart(s.input, tr.outline, i, o, prefer);
           if (!mounted.current || id !== run.current) return;
+          noteStall(part.stalled);
           setTopic(t, (x) => ({ ...x, parts: x.parts.map((v, j) => (j === i ? part : v)), states: x.states.map((v, j): PartState => (j === i ? "ready" : v)) }));
           persist(live.current);
         } catch (e) {
@@ -249,12 +269,13 @@ export function useLesson(id: string | null | undefined) {
     } finally {
       writing.current = false;
     }
-  }, [persist, setTopic]);
+  }, [persist, setTopic, preferNow, noteStall]);
 
   const start = useCallback(
     async (r: StudyRequest) => {
       const id = ++run.current;
       writing.current = false;
+      stalls.current = 0;
       const input = (r.prompt || "").trim();
       saved.current = { ...r, course: undefined, lesson: undefined, libraryId: undefined };
       if (!input) return;
@@ -275,6 +296,7 @@ export function useLesson(id: string | null | undefined) {
         }
         const res = await job;
         if (!mounted.current || id !== run.current) return;
+        noteStall(res.stalled);
         const next: LessonState = {
           ...EMPTY,
           phase: "ready",
@@ -284,7 +306,8 @@ export function useLesson(id: string | null | undefined) {
           topics: res.data.topics.map(() => ({ ...IDLE_TOPIC })),
           current: 0,
           offline: isOffline(),
-          seconds: ((performance.now() - t0) / 1000).toFixed(1),
+          // The time the roadmap that's shown took, not a failed on-device try before it
+          seconds: ((res.ms ?? performance.now() - t0) / 1000).toFixed(1),
         };
         set(next);
         persist(next);
@@ -301,7 +324,7 @@ export function useLesson(id: string | null | undefined) {
         update((p) => ({ ...p, phase: "error", error }));
       }
     },
-    [persist, pump, set, update],
+    [persist, pump, set, update, noteStall],
   );
 
   // Open what the link names: a saved course (?id=…), or on the bare page the one just asked for on Home
@@ -317,6 +340,7 @@ export function useLesson(id: string | null | undefined) {
       const c = r.course?.roadmap?.topics?.length ? r.course : r.lesson?.outline?.parts?.length ? lessonToCourse(r.lesson) : null;
       if (!c) return false;
       saved.current = r;
+      stalls.current = 0;
       set({
         ...EMPTY,
         phase: "ready",
@@ -436,7 +460,7 @@ export function useLesson(id: string | null | undefined) {
         return rest;
       };
       try {
-        const res = await rewriteLessonPart(tr.outline, i, part, how, saved.current.options || {}, preferFor(saved.current));
+        const res = await rewriteLessonPart(tr.outline, i, part, how, saved.current.options || {}, preferNow());
         if (!mounted.current || id !== run.current) return;
         const old = live.current.topics[t]?.parts[i];
         if (!old) return;
@@ -460,7 +484,7 @@ export function useLesson(id: string | null | undefined) {
         update((p) => ({ ...p, rewriting: done(p), partErrors: { ...p.partErrors, [key]: msg } }));
       }
     },
-    [persist, setTopic, update],
+    [persist, setTopic, update, preferNow],
   );
 
   return { ...state, retry, answer, rewrite, goTo };

@@ -41,6 +41,10 @@ The student chooses per request with the AI pill in the composer, and the sideba
 
 Structured output keeps the results reliable on both models. Quizzes, decks, summaries and lessons are requested as JSON with a schema ([`src/lib/ai/study.ts`](src/lib/ai/study.ts), [`src/lib/ai/lesson.ts`](src/lib/ai/lesson.ts)), and every answer is checked before it is shown. Lesson diagrams are written as Mermaid, JSXGraph or SMILES code, drawn off screen at phone and desktop widths, and redrawn once if a check finds a fault.
 
+**One feature, two prompts.** Each request has a short prompt for Gemini Nano and the full one for the cloud. The SDK takes a system prompt per side (`onDeviceParams.createOptions.initialPrompts` and `inCloudParams.systemInstruction`), and the request text and schema are picked per side too. Nano starts in a few seconds and follows the rules that matter. It writes lesson parts without diagrams, because the diagram code it writes rarely draws; when the cloud can be reached, the cloud draws one for each part.
+
+**A guard on Gemini Nano.** In testing on a mid-range GPU, Nano sometimes got stuck while held to a JSON schema. It kept writing blank space or the same words until Chrome cut it off, after about five minutes. The SDK doesn't pass a request's abort signal on to Chrome, so Scholia gives Chrome one through the prompt options and watches the answer as it streams. If Nano gets stuck, stops making progress or runs past a time limit, Scholia stops it and the cloud writes that step, usually in a few seconds. After two stalls in a course, the rest of the course is written in the cloud. With "On-device only", Scholia tries once more on the device instead. The limits are in Remote Config.
+
 ### Other Firebase products
 
 | Product | Used for | Code |
@@ -48,7 +52,7 @@ Structured output keeps the results reliable on both models. Quizzes, decks, sum
 | **App Check** (reCAPTCHA Enterprise) | Protects the AI quota; limited-use tokens on AI calls | [`src/lib/firebase.ts`](src/lib/firebase.ts) |
 | **Authentication** | A guest account on first visit, upgraded to Google sign-in without losing the library | [`src/lib/auth.ts`](src/lib/auth.ts), [`src/lib/api/firebase.ts`](src/lib/api/firebase.ts) |
 | **Cloud Firestore** | Syncs the library per user, with the offline cache on | [`src/lib/library-sync.ts`](src/lib/library-sync.ts), [`firestore.rules`](firestore.rules) |
-| **Remote Config** | Cloud model, lesson length, course size and TTS model, changed without a redeploy | [`src/lib/remote-config.ts`](src/lib/remote-config.ts), [`remoteconfig.template.json`](remoteconfig.template.json) |
+| **Remote Config** | Cloud model, lesson length, course size, Gemini Nano's time limit and stall count, and TTS model, changed without a redeploy | [`src/lib/remote-config.ts`](src/lib/remote-config.ts), [`remoteconfig.template.json`](remoteconfig.template.json) |
 
 ## Try it (for judges)
 
