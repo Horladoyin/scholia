@@ -6,6 +6,7 @@ import type { ToolMode } from "@/types";
 import { useAiStatus } from "@/hooks/use-ai-status";
 import { useSettings } from "@/hooks/use-settings";
 import { saveRequest } from "@/hooks/use-study-request";
+import { fileKind, FileReadError, readFileText } from "@/lib/read-file";
 import { LEARN_PREFILL_KEY, PATHS, TOOL_PAGES } from "@/lib/routes";
 import { readString, remove, writeString } from "@/lib/storage";
 import { useShell, useShellHandlers } from "@/components/sites/scholia/shell/shell-context";
@@ -24,8 +25,12 @@ interface Attachment {
   id: string;
   file: File;
   kind: "document" | "image";
+  /** What the file says, once read (see lib/read-file.ts) */
   text: string;
   url: string;
+  reading: boolean;
+  /** Where an AI read it (images, scanned PDFs) */
+  where?: "device" | "cloud";
 }
 
 const initialOptions = () => Object.fromEntries(TOOL_PAGES.map((t) => [t, Object.fromEntries(TOOLS[t].options.map((o) => [o.key, o.value]))])) as Record<ToolMode, Record<string, string>>;
@@ -54,6 +59,8 @@ export function HomeView() {
   const [optsOpen, setOptsOpen] = useState(false);
   const [error, setError] = useState("");
   const [aiPick, setAiPick] = useState<AiPick>("auto");
+  /** Send was pressed while files were still being read */
+  const [waiting, setWaiting] = useState(false);
   // The last choice in the AI pill's menu (localStorage is only read in the browser)
   useEffect(() => {
     const saved = readString(AI_PICK_KEY);
@@ -142,6 +149,11 @@ export function HomeView() {
     filesRef.current = files;
   });
   useEffect(() => () => filesRef.current.forEach((x) => x.url && URL.revokeObjectURL(x.url)), []);
+  // Send was pressed while files were being read: go once the last one is done
+  useEffect(() => {
+    if (waiting && !files.some((x) => x.reading)) submit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, files]);
 
   // New session / study tools from the sidebar act in place on this page
   useShellHandlers({
@@ -150,6 +162,7 @@ export function HomeView() {
       files.forEach((x) => x.url && URL.revokeObjectURL(x.url));
       setFiles([]);
       setError("");
+      setWaiting(false);
       mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
       setTimeout(() => taRef.current?.focus(), 250);
     },
@@ -163,8 +176,8 @@ export function HomeView() {
     for (const f of list) {
       const isImage = f.type.startsWith("image/");
       const kind = isImage ? "image" : "document";
-      if (kind === "document" && !/\.(pdf|docx?|txt|md)$/i.test(f.name)) {
-        setError("Use a PDF, Word, TXT or Markdown file.");
+      if (!fileKind(f)) {
+        setError(/\.doc$/i.test(f.name) ? `${f.name} is an old Word file. Save it as .docx and attach it again.` : "Use a PDF, Word (.docx), TXT or Markdown file, or an image.");
         continue;
       }
       if (f.size > MAX_FILE) {
@@ -176,18 +189,27 @@ export function HomeView() {
         break;
       }
       if (next.some((x) => x.file.name === f.name && x.file.size === f.size)) continue;
-      const x: Attachment = { id: Math.random().toString(36).slice(2), file: f, kind, text: "", url: isImage ? URL.createObjectURL(f) : "" };
-      // Plain-text files are read here; PDF/Word text extraction comes with the real AI pipeline.
-      if (/\.(txt|md)$/i.test(f.name))
-        f.text().then((t) => {
-          x.text = t.slice(0, 10000);
-        });
+      const x: Attachment = { id: Math.random().toString(36).slice(2), file: f, kind, text: "", url: isImage ? URL.createObjectURL(f) : "", reading: true };
       next.push(x);
+      readAttachment(x);
     }
     setFiles(next);
     requestAnimationFrame(() => {
       if (attachRowRef.current) attachRowRef.current.scrollLeft = attachRowRef.current.scrollWidth;
     });
+  }
+  // Read each file into text as it's attached: TXT, Word and PDF in the browser; images (and scanned PDFs) by the AI,
+  // on the device when it can, following the AI pick and On-device only
+  function readAttachment(x: Attachment) {
+    const prefer = status.deviceOnly || pick === "device" ? "device-only" : pick === "cloud" ? "cloud" : "device";
+    readFileText(x.file, prefer)
+      .then((r) => setFiles((fs) => fs.map((f) => (f.id === x.id ? { ...f, text: r.text, where: r.where, reading: false } : f))))
+      .catch((e) => {
+        console.warn("[Scholia] couldn't read", x.file.name, e);
+        setFiles((fs) => fs.filter((f) => f.id !== x.id));
+        if (x.url) URL.revokeObjectURL(x.url);
+        setError(e instanceof FileReadError ? e.message : `Scholia couldn't read ${x.file.name}.`);
+      });
   }
   function removeFile(id: string) {
     const x = files.find((f) => f.id === id);
@@ -244,8 +266,14 @@ export function HomeView() {
   // Submit: open the chosen study tool
   function submit() {
     setError("");
+    // Files still being read: start as soon as they're done (the effect below)
+    if (files.some((x) => x.reading)) return setWaiting(true);
+    setWaiting(false);
     // Typed text first (your instructions), then what the files say
-    const fromFiles = files.map((x) => x.text.trim() || `[${x.kind === "image" ? "Image" : "Document"}] ${x.file.name}`).join("\n\n");
+    const fromFiles = files
+      .filter((x) => x.text.trim())
+      .map((x) => (files.length > 1 || text.trim() ? `--- ${x.file.name} ---\n${x.text.trim()}` : x.text.trim()))
+      .join("\n\n");
     const prompt = [text.trim(), fromFiles].filter(Boolean).join("\n\n");
     if (!prompt) {
       taRef.current?.focus();
@@ -344,12 +372,12 @@ export function HomeView() {
                   );
                   if (x.kind === "image")
                     return (
-                      <div key={x.id} className="att img" style={{ backgroundImage: `url('${x.url}')` }} title={x.file.name} role="img" aria-label={x.file.name}>
+                      <div key={x.id} className={`att img${x.reading ? " reading" : ""}`} style={{ backgroundImage: `url('${x.url}')` }} title={x.reading ? `Reading ${x.file.name}…` : x.where ? `${x.file.name}, read ${x.where === "device" ? "on this device" : "in the cloud"}` : x.file.name} role="img" aria-label={x.file.name} aria-busy={x.reading}>
                         {del}
                       </div>
                     );
                   return (
-                    <div key={x.id} className="att doc" title={x.file.name}>
+                    <div key={x.id} className={`att doc${x.reading ? " reading" : ""}`} title={x.file.name} aria-busy={x.reading}>
                       <span className="att-ic">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
@@ -359,7 +387,7 @@ export function HomeView() {
                       <span className="min-w-0">
                         <span className="att-name">{x.file.name}</span>
                         <span className="att-meta">
-                          {(x.file.name.split(".").pop() || "File").toUpperCase()}, {fmtSize(x.file.size)}
+                          {x.reading ? "Reading…" : `${(x.file.name.split(".").pop() || "File").toUpperCase()}, ${fmtSize(x.file.size)}${x.where === "cloud" ? ", read in the cloud" : ""}`}
                         </span>
                       </span>
                       {del}
@@ -485,6 +513,9 @@ export function HomeView() {
             </div>
             {/* Inline error / status */}
             <div className={`mt-3 text-sm text-center text-red-600 dark:text-red-400${error ? "" : " hidden"}`}>{error}</div>
+            <div className={`mt-3 text-sm text-center text-gray-500 dark:text-gray-400${waiting && !error ? "" : " hidden"}`} role="status">
+              Reading your files. This starts as soon as they’re ready.
+            </div>
           </div>
           {/* Example cards (can be turned off in Settings) */}
           {settings.showExamples !== false && (

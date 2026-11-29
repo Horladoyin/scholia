@@ -17,7 +17,7 @@ const YEAR = 60 * 60 * 24 * 365;
 
 const { count, size, warnings } = await generateSW({
   globDirectory: OUT,
-  globPatterns: ["**/*.{html,txt,js,css,woff2,png,svg,webmanifest}"],
+  globPatterns: ["**/*.{html,txt,js,mjs,css,woff2,png,svg,webmanifest}"],
   // On Windows builds flatten-export-segments.mjs copies the nested prefetch files to their flat names; only the flat ones are asked for
   globIgnores: ["sw.js", "**/__next.*/**"],
   swDest: path.join(OUT, "sw.js"),

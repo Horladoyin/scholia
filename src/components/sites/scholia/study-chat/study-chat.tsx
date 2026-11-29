@@ -7,6 +7,7 @@ import { useAiStatus } from "@/hooks/use-ai-status";
 import { useSettings } from "@/hooks/use-settings";
 import { readJson, readString, writeJson, writeString } from "@/lib/storage";
 import { generate, hybridConfigured, type Preference } from "@/lib/ai/hybrid";
+import { fileKind, FileReadError, readFileText } from "@/lib/read-file";
 import { useShell } from "@/components/sites/scholia/shell/shell-context";
 import { ArrowUpIcon, ChatIcon, ChipIcon, CloudIcon, DockIcon, FileIcon, ImageIcon, PauseCircleIcon, PlusSmallIcon, SparkIcon, TrashIcon, XIcon } from "@/components/sites/scholia/icons";
 import { contextText } from "./chat-context";
@@ -36,8 +37,10 @@ interface Pending {
   id: string;
   file: File;
   kind: "image" | "document";
+  /** What the file says, once read (lib/read-file.ts) */
   text: string;
   url: string;
+  reading: boolean;
 }
 
 export interface StudyChatProps {
@@ -56,6 +59,7 @@ export interface StudyChatProps {
 const DOCK_KEY = "scholia.chat.docked";
 const MAX_FILES = 5;
 const MAX_SIZE = 10 * 1024 * 1024;
+const newId = () => Math.random().toString(36).slice(2);
 const now = () => performance.now();
 const wide = () =>window.matchMedia("(min-width: 1024px)").matches;
 const fmtSize = (b: number) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
@@ -194,8 +198,8 @@ export function StudyChat({ chatKey, kind, context, suggestions, visible = true,
     const next = [...pending];
     for (const f of list) {
       const k = f.type.startsWith("image/") ? "image" : "document";
-      if (k === "document" && !/\.(pdf|docx?|txt|md)$/i.test(f.name)) {
-        setErr("Use a PDF, Word, TXT or Markdown file, or an image.");
+      if (!fileKind(f)) {
+        setErr(/\.doc$/i.test(f.name) ? `${f.name} is an old Word file. Save it as .docx and attach it again.` : "Use a PDF, Word (.docx), TXT or Markdown file, or an image.");
         continue;
       }
       if (f.size > MAX_SIZE) {
@@ -207,12 +211,17 @@ export function StudyChat({ chatKey, kind, context, suggestions, visible = true,
         break;
       }
       if (next.some((x) => x.file.name === f.name && x.file.size === f.size)) continue;
-      const x: Pending = { id: Math.random().toString(36).slice(2), file: f, kind: k, text: "", url: k === "image" ? URL.createObjectURL(f) : "" };
-      if (/\.(txt|md)$/i.test(f.name))
-        f.text().then((t) => {
-          x.text = t.slice(0, 8000);
-        });
+      const x: Pending = { id: newId(), file: f, kind: k, text: "", url: k === "image" ? URL.createObjectURL(f) : "", reading: true };
       next.push(x);
+      // Read it into text now: TXT, Word and PDF in the browser; images (and scanned PDFs) by the AI, on the device when it can
+      readFileText(f, route("").prefer)
+        .then((r) => setPending((ps) => ps.map((p) => (p.id === x.id ? { ...p, text: r.text.slice(0, 8000), reading: false } : p))))
+        .catch((e) => {
+          console.warn("[Scholia] couldn't read", f.name, e);
+          setPending((ps) => ps.filter((p) => p.id !== x.id));
+          if (x.url) URL.revokeObjectURL(x.url);
+          setErr(e instanceof FileReadError ? e.message : `Scholia couldn't read ${f.name}.`);
+        });
     }
     setPending(next);
     requestAnimationFrame(() => {
@@ -255,6 +264,7 @@ export function StudyChat({ chatKey, kind, context, suggestions, visible = true,
   async function ask(raw: string) {
     let q = raw.trim();
     if ((!q && !pending.length) || busy) return;
+    if (pending.some((x) => x.reading)) return setErr("Still reading your files. Send again in a moment.");
     const atts = pending;
     setPending([]);
     setErr("");
@@ -466,19 +476,19 @@ export function StudyChat({ chatKey, kind, context, suggestions, visible = true,
                 );
                 if (x.kind === "image")
                   return (
-                    <div key={x.id} className="sc-att img" style={{ backgroundImage: `url('${x.url}')` }} title={x.file.name} role="img" aria-label={x.file.name}>
+                    <div key={x.id} className="sc-att img" style={{ backgroundImage: `url('${x.url}')`, opacity: x.reading ? 0.6 : 1 }} title={x.reading ? `Reading ${x.file.name}…` : x.file.name} role="img" aria-label={x.file.name} aria-busy={x.reading}>
                       {del}
                     </div>
                   );
                 return (
-                  <div key={x.id} className="sc-att doc" title={x.file.name}>
+                  <div key={x.id} className="sc-att doc" title={x.file.name} style={{ opacity: x.reading ? 0.6 : 1 }} aria-busy={x.reading}>
                     <span className="sc-att-ic">
                       <FileIcon />
                     </span>
                     <span style={{ minWidth: 0 }}>
                       <span className="sc-att-name">{x.file.name}</span>
                       <span className="sc-att-meta">
-                        {(x.file.name.split(".").pop() || "File").toUpperCase()}, {fmtSize(x.file.size)}
+                        {x.reading ? "Reading…" : `${(x.file.name.split(".").pop() || "File").toUpperCase()}, ${fmtSize(x.file.size)}`}
                       </span>
                     </span>
                     {del}
@@ -506,7 +516,7 @@ export function StudyChat({ chatKey, kind, context, suggestions, visible = true,
               className="sc-file"
               multiple
               hidden
-              accept=".pdf,.doc,.docx,.txt,.md,application/pdf,text/plain,text/markdown,image/png,image/jpeg,image/webp"
+              accept=".pdf,.docx,.txt,.md,application/pdf,text/plain,text/markdown,image/png,image/jpeg,image/webp"
               onChange={(e) => {
                 addFiles([...(e.target.files || [])]);
                 e.target.value = "";

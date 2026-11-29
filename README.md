@@ -23,6 +23,8 @@ Scholia turns that around. When Chrome's built-in model is ready, a lesson, quiz
 | **Library** | Everything you made, saved in the browser and synced to your account, so it opens offline and on your other devices. Every item has its own link. |
 | **Study chat** | Ask follow-up questions about any lesson, summary, quiz or deck. |
 
+**Attach your own material** to any tool: PDF, Word (.docx), TXT, Markdown or an image. Each file is turned into text as soon as it's attached. PDFs (with pdf.js) and Word files are read in the browser, offline. Images are read by the AI, by Gemini Nano on the device when it can, and the cloud otherwise. A scanned PDF goes to Gemini in the cloud, since Gemini Nano doesn't take PDFs. ([`src/lib/read-file.ts`](src/lib/read-file.ts))
+
 Also: maths typeset with KaTeX, read-aloud with a Gemini TTS voice, light and dark themes, and an installable app (PWA) that opens offline.
 
 ## How it uses Firebase AI Logic
@@ -140,13 +142,14 @@ When Gemini Nano writes something, the notes stay in the browser. A cloud reques
 
 ## Known limitations
 
-- Attached TXT and Markdown files are read into the request. PDF, Word and image files are attached by name only for now: text extraction is not built yet.
+- Old Word files (.doc) aren't read: save them as .docx. A PDF is read up to 60 pages.
+- A scanned PDF (pictures of pages, no text layer) is read by Gemini in the cloud, so it can't be used with On-device only.
 - Read-aloud uses a cloud voice, so it is hidden offline and when On-device only is on.
 - Gemini Nano writes English, Spanish and Japanese. Other output languages run in the cloud, and the app says so before you start.
 
 ## Built with
 
-Firebase (AI Logic, App Check, Authentication, Firestore, Remote Config, Hosting), Next.js 16, React 19, TypeScript and Tailwind CSS v4. Diagrams and maths use the open-source libraries Mermaid, JSXGraph, smiles-drawer and KaTeX.
+Firebase (AI Logic, App Check, Authentication, Firestore, Remote Config, Hosting), Next.js 16, React 19, TypeScript and Tailwind CSS v4. Diagrams and maths use the open-source libraries Mermaid, JSXGraph, smiles-drawer and KaTeX; PDFs are read with pdf.js.
 
 Scholia was built during the #BuildHybridAI 2026 submission period (Nov 11 to Nov 30, 2026), with Claude Code and the Firebase Agent Skills.
 

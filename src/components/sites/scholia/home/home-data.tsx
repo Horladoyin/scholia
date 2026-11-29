@@ -31,7 +31,7 @@ export const TOOLS: Record<ToolMode, { options: ToolOption[] }> = {
 };
 
 // Files every tool takes from the + button: documents (PDF, Word, TXT, Markdown) and images (PNG, JPG, WebP)
-export const ACCEPT = ".pdf,.doc,.docx,.txt,.md,application/pdf,text/plain,text/markdown,image/png,image/jpeg,image/webp";
+export const ACCEPT = ".pdf,.docx,.txt,.md,application/pdf,text/plain,text/markdown,image/png,image/jpeg,image/webp";
 
 export const PLACEHOLDERS: Record<ToolMode, string> = {
   learn: "Ask anything you want to learn, step by step…",

@@ -38,12 +38,14 @@ export interface JsonSchema {
   schema: Record<string, unknown>;
 }
 
-/** A file sent with a prompt (base64). JPEG/PNG images can run on-device; anything else (PDF) goes to the cloud. */
-interface FilePart {
+/** A file sent with a prompt (base64). JPEG/PNG images can run on-device; the SDK sends anything else (PDF) to the cloud. */
+export interface FilePart {
   name: string;
   mimeType: string;
   data: string;
 }
+
+const withFiles = (text: string, files: FilePart[]) => (files.length ? [text, ...files.map((f) => ({ type: "inlineData" as const, inlineData: { mimeType: f.mimeType, data: f.data } }))] : text);
 
 // Gemini Nano takes images only when the session is opened for them, so those requests get their own session
 const DEVICE_IO_IMAGES = { ...DEVICE_IO, expectedInputs: [...DEVICE_IO.expectedInputs, { type: "image" as const }] };
@@ -84,7 +86,7 @@ function model(system: string, prefer: Preference, json?: JsonSchema, images = f
 export interface GenerateOptions {
   system?: string;
   prefer?: Preference;
-  /** Files sent with the prompt (JSON requests only): images may stay on-device; a PDF sends the request to the cloud */
+  /** Files sent with the prompt: JPEG/PNG images may stay on-device; a PDF sends the request to the cloud */
   files?: FilePart[];
   /** Called with the full text so far while the answer streams in */
   onText?: (text: string) => void;
@@ -98,8 +100,9 @@ export interface GenerateResult {
 }
 
 /** One prompt, streamed. Multi-turn chat isn't supported on-device, so callers fold history into the prompt. */
-export async function generate(prompt: string, { system = "", prefer = "device", onText, signal }: GenerateOptions = {}): Promise<GenerateResult> {
-  const res = await model(system, prefer).generateContentStream(prompt, signal ? { signal } : undefined);
+export async function generate(prompt: string, { system = "", prefer = "device", files = [], onText, signal }: GenerateOptions = {}): Promise<GenerateResult> {
+  const images = files.some((f) => f.mimeType.startsWith("image/"));
+  const res = await model(system, prefer, undefined, images).generateContentStream(withFiles(prompt, files), signal ? { signal } : undefined);
   let text = "";
   let source: InferenceSource | undefined;
   for await (const chunk of res.stream) {
@@ -136,7 +139,7 @@ function parseJson(text: string): unknown {
  */
 export async function generateJson<T>(prompt: string, json: JsonSchema, { system = "", prefer = "device", signal, files = [] }: Omit<GenerateOptions, "onText"> = {}): Promise<JsonResult<T>> {
   const images = files.some((f) => f.mimeType.startsWith("image/"));
-  const ask = (text: string) => (files.length ? [text, ...files.map((f) => ({ type: "inlineData" as const, inlineData: { mimeType: f.mimeType, data: f.data } }))] : text);
+  const ask = (text: string) => withFiles(text, files);
   const once = async (p: Preference, text: string) => {
     const res = await model(system, p, json, images).generateContent(ask(text), signal ? { signal } : undefined);
     const where: Where = res.response.inferenceSource === InferenceSource.ON_DEVICE ? "device" : "cloud";

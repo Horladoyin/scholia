@@ -64,6 +64,7 @@ src/
     ai/lesson.ts          # Learn: outline, then one part at a time (typed blocks, one diagram, a check), plus "another way" / "deeper" rewrites; toDiagram/toBlock checks
     firebase.ts           # Firebase app + App Check, from NEXT_PUBLIC_FIREBASE_* (.env.example)
     on-device-ai.ts       # Gemini Nano status (not supported / not available / download), browserInfo(), computerInfo() and tryDeviceModel() for the setup checklist in Settings > AI (settings/device-setup.tsx: browser, this computer, download, try it; re-checks when the tab regains focus). computerInfo() ticks only what a page may read (OS via Client Hints, CPU cores, deviceMemory capped at 8, GPU name via WebGL); disk space and graphics memory stay "only Chrome can check". Flag steps link straight to chrome://flags/#prompt-api-for-gemini-nano and #optimization-guide-on-device-model, and never suggest BypassPerfRequirement
+    read-file.ts          # Attachments to text, once, when attached (Home composer + study chat): TXT/MD as is; .docx unzipped in the browser; PDF text layer with pdf.js (worker bundled, precached for offline); images (and scanned PDFs) read by the AI via generate({ files }) with the user's preference (Nano takes JPEG/PNG; others are converted to JPEG); the text goes into the prompt, so tools, Learn parts and the library only ever see text
     routes.ts, storage.ts
   styles/                 # shell.css + pages/*.css
   types/                  # Shared TypeScript types
