@@ -7,6 +7,7 @@ import { useAiStatus } from "@/hooks/use-ai-status";
 import { useSettings } from "@/hooks/use-settings";
 import { saveRequest } from "@/hooks/use-study-request";
 import { fileKind, FileReadError, readFileText } from "@/lib/read-file";
+import { deviceMaxChars } from "@/lib/ai/hybrid";
 import { LEARN_PREFILL_KEY, PATHS, TOOL_PAGES } from "@/lib/routes";
 import { readString, remove, writeString } from "@/lib/storage";
 import { useShell, useShellHandlers } from "@/components/sites/scholia/shell/shell-context";
@@ -257,6 +258,16 @@ export function HomeView() {
   } else if (pick === "cloud") {
     where = "Cloud";
     tip = "You picked Cloud. Gemini in the cloud writes this one.";
+  }
+  // A long document: Gemini Nano can only take its start, so on Hybrid the cloud reads all of it
+  const length = text.trim().length + files.reduce((n, x) => n + x.text.trim().length, 0);
+  const budget = deviceMaxChars();
+  if (length > budget && where === "On-device") {
+    const k = (n: number) => `${Math.round(n / 1000)}k`;
+    if (pick === "auto" && !status.deviceOnly && status.online && status.device !== "checking") {
+      where = "Cloud";
+      tip = `This is a long document (about ${k(length)} characters). Gemini Nano can read about ${k(budget)}, so Scholia reads all of it in the cloud.`;
+    } else tip = `${tip} This is a long document (about ${k(length)} characters): Gemini Nano reads the first ${k(budget)}.`;
   }
   function choosePick(p: AiPick) {
     setAiPick(p);

@@ -20,8 +20,10 @@ const RC_DEFAULTS = {
   device_time_limit_s: "90",
   /** Times Gemini Nano may get stuck in one Learn course before the rest of it is written in the cloud */
   device_max_stalls: "2",
-  /** Most topics a course planned on the device can have (each is written by Gemini Nano later) */
-  device_course_max_topics: "8",
+  /** The biggest course (in topics) Gemini Nano writes when the cloud can be reached; a bigger one is written in the cloud */
+  device_course_max_topics: "2",
+  /** The most material (characters) Gemini Nano gets; a longer document goes to the cloud, which reads all of it */
+  device_max_input_chars: "6000",
   /** Gemini TTS model for the speaker buttons (cloud only) */
   tts_model: "gemini-3.1-flash-tts-preview",
 } as const;

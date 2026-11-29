@@ -1,5 +1,5 @@
 import type { CourseRoadmap, Diagram, DiagramItem, DiagramType, GraphSpec, LessonBlock, LessonCheck, LessonOutline, LessonPart, SavedCourse, SavedLesson, Where } from "@/types";
-import { deviceLimitMs, generateJson, type JsonSchema, type Preference } from "@/lib/ai/hybrid";
+import { deviceLimitMs, deviceMaxChars, generateJson, type JsonSchema, type Preference } from "@/lib/ai/hybrid";
 import { arr, choiceQuestion, choiceSchema, clean, isObj, language, material, wholeSentences, type Generated, type Options } from "@/lib/ai/study";
 import { rcNumber } from "@/lib/remote-config";
 import { compileExpression } from "@/lib/math-expr";
@@ -130,7 +130,7 @@ const PART_DIAGRAM_SCHEMA: JsonSchema = { id: "lesson-part-diagram-v1", schema: 
 
 /** Gemini Nano's lesson prompts: the same jobs in far fewer words, so it starts fast and follows them */
 const DEVICE_SYSTEM =
-  "You are Scholia, writing study lessons for students. Be accurate and clear: plain language, short sentences, real examples with names or numbers. Never invent facts. Write titles and headings in normal capitalisation. Reply only with JSON that matches the schema.";
+  "You are Scholia, writing study lessons for students. Be accurate and clear: plain language, short sentences, real examples with names or numbers. Never invent facts. Write titles and headings in normal capitalisation. No exclamation marks, no greetings and no chit-chat (no “fascinating”, “amazing” or “let’s”): start with the subject itself. Reply only with JSON that matches the schema.";
 
 const DEVICE_BLOCK_RULES = `blocks: 3–5, in teaching order. kind:
 - text: 2–4 sentences on one idea. **Bold** a key term the first time it appears.
@@ -497,6 +497,9 @@ ${DIAGRAM_RULES}`;
   return blocks.filter((_, k) => k !== at);
 }
 
+/** A title or sentence without exclamation marks: "Photosynthesis: Plant Food!" → "Photosynthesis: Plant Food" */
+const calm = (s: string) => s.replace(/!+(?=["'”’)]?\s*$)/, "").replace(/!+/g, ".").replace(/\.{2,}/g, ".").trim();
+
 const empty = (what: string) => new Error(`The AI's ${what} came back empty. Try again, or add more detail.`);
 
 // ---------- generators ----------
@@ -528,17 +531,18 @@ ${COMPARE_ORDER}
 If the request contains notes or material, cover that material, all of it; otherwise teach the subject.
 
 Request:
-${material(input, 5000)}`;
+${material(input, 12000)}`;
   // On the device: fewer topics (each is written by Nano later) and the rules that matter most
-  const dn = Math.min(n, Math.max(2, Math.round(rcNumber("device_course_max_topics")) || 8));
+  // Gemini Nano plans a course only offline (online, the cloud plans every course): a few topics it can write itself
+  const dn = Math.min(n, 6);
   const devicePrompt = `Plan a course for this request: topics the student learns one at a time. ${language(o)} ${level(o)}
 - title: under 8 words
 - topic: what it's about, in 2–5 lowercase words
 - hook: one sentence on why it matters in real life
-- topics: 1 to ${dn}, in teaching order, each with a heading (under 8 words) and a goal (one sentence starting with a verb). A narrow question is 1–2 topics; a whole subject gets one topic per main idea. Topic 1 introduces the subject as a whole. For a sequence, start the heading with its place, e.g. "Stage 1: Light reactions".
+- topics: 1 to ${dn}, in teaching order, each with a heading (under 8 words) and a goal (one sentence starting with a verb). A narrow question ("what is a transistor") is 1 topic. A whole subject ("photosynthesis", "the French Revolution") or notes with several ideas gets 3 to ${dn} topics, one per main idea or stage. Topic 1 introduces the subject as a whole. For a sequence, start the heading with its place, e.g. "Stage 1: Light reactions".
 
 Request:
-${material(input, 2500)}`;
+${material(input, deviceMaxChars())}`;
   return generateJson<unknown>({ device: devicePrompt, cloud: prompt }, { device: ROADMAP_SCHEMA(dn), cloud: ROADMAP_SCHEMA(n) }, { system: { device: DEVICE_SYSTEM, cloud: SYSTEM }, prefer, signal, deviceLimitMs: deviceLimitMs(2 / 3) }).then((res) => {
     const raw = res.data;
     if (!isObj(raw)) throw empty("course plan");
@@ -547,7 +551,7 @@ ${material(input, 2500)}`;
       .filter((p) => p.heading)
       .slice(0, n);
     if (!topics.length) throw empty("course plan");
-    return { data: { title: clean(raw.title) || "Your course", topic: clean(raw.topic) || "this topic", hook: clean(raw.hook), topics }, where: res.where, fellBack: res.fellBack, ms: res.ms, stalled: res.stalled };
+    return { data: { title: calm(clean(raw.title)) || "Your course", topic: clean(raw.topic) || "this topic", hook: calm(clean(raw.hook)), topics: topics.map((x) => ({ heading: calm(x.heading), goal: calm(x.goal) })) }, where: res.where, fellBack: res.fellBack, ms: res.ms, stalled: res.stalled };
   });
 }
 
@@ -595,7 +599,7 @@ ${COMPARE_ORDER}
 If the request contains notes or material, teach ${many ? "the part of it this topic covers" : "that material"}; otherwise teach the topic.
 
 Request:
-${material(input, 5000)}`;
+${material(input, 12000)}`;
   const before = course.topics.slice(0, index).map((x) => x.heading);
   const devicePrompt = `Plan a short lesson. ${language(o)} ${level(o)}
 ${many ? `It is topic ${index + 1} of ${course.topics.length} of the course "${course.title}": ${t.heading}. Goal: ${t.goal}\n${before.length ? `Already learned: ${before.join("; ")}. Don't teach those again.\n` : ""}` : ""}- title: ${many ? `"${t.heading}", exactly` : "clear and specific, under 8 words"}
@@ -605,7 +609,7 @@ ${many ? `It is topic ${index + 1} of ${course.topics.length} of the course "${c
 - terms: up to 4 technical terms it teaches, each with its standard one-line definition
 
 Request:
-${material(input, 2500)}`;
+${material(input, deviceMaxChars())}`;
   return generateJson<unknown>({ device: devicePrompt, cloud: prompt }, OUTLINE_SCHEMA(min, max), { system: { device: DEVICE_SYSTEM, cloud: SYSTEM }, prefer, signal, deviceLimitMs: deviceLimitMs(2 / 3) }).then((res) => {
     const raw = res.data;
     if (!isObj(raw)) throw empty("lesson plan");
@@ -618,7 +622,7 @@ ${material(input, 2500)}`;
       .map((x): [string, string] => (isObj(x) ? [clean(x.term), clean(x.meaning)] : ["", ""]))
       .filter(([a, b]) => a && b);
     // A course topic keeps its roadmap name (the learner saw it on the roadmap); only a lone lesson takes the model's title
-    const outline: LessonOutline = { title: (many && t?.heading) || clean(raw.title) || t?.heading || "Your lesson", topic: clean(raw.topic) || "this topic", hook: clean(raw.hook), parts, terms };
+    const outline: LessonOutline = { title: (many && t?.heading) || calm(clean(raw.title)) || t?.heading || "Your lesson", topic: clean(raw.topic) || "this topic", hook: calm(clean(raw.hook)), parts: parts.map((x) => ({ heading: calm(x.heading), goal: calm(x.goal) })), terms };
     if (many) outline.course = { title: course.title, index, topics: course.topics.map((x) => x.heading) };
     return { data: outline, where: res.where, fellBack: res.fellBack, ms: res.ms, stalled: res.stalled };
   });
@@ -653,18 +657,18 @@ ${DIAGRAM_RULES}
 ${CHECK_RULES}
 
 The student's request (teach from it if it has notes):
-${material(input, 3000)}`;
+${material(input, 8000)}`;
   const devicePrompt = `Write part ${i + 1} of ${outline.parts.length} of the lesson "${outline.title}": ${p.heading}. Goal: ${p.goal}
 ${language(o)} ${level(o)}
 The lesson's parts:
 ${planText(outline)}
-${i === 0 ? `This is the opening part: introduce "${outline.topic}" to someone meeting it for the first time: what it is, what it's for, where they meet it in real life.\n` : ""}
+${i === 0 ? `This is the opening part. Its first sentence says what ${outline.course?.title || outline.title} is, in plain words; then what it's for and where the student meets it in real life. Don't open with a wider field (not "Biology is…" for photosynthesis).\n` : ""}
 ${DEVICE_BLOCK_RULES}
 
 ${CHECK_RULES}
 
 The student's request:
-${material(input, 1500)}`;
+${material(input, Math.min(3000, deviceMaxChars()))}`;
   const res = await generateJson<unknown>({ device: devicePrompt, cloud: prompt }, { device: DEVICE_PART_SCHEMA(true), cloud: PART_SCHEMA(true) }, { system: { device: DEVICE_SYSTEM, cloud: SYSTEM }, prefer, signal });
   const blocks = await finishBlocks(toBlocks(res.data), res.where, outline, i, o, prefer, signal);
   if (!blocks.length) throw empty("lesson part");

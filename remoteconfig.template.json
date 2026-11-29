@@ -37,9 +37,16 @@
     },
     "device_course_max_topics": {
       "defaultValue": {
-        "value": "8"
+        "value": "2"
       },
-      "description": "Most topics a Learn course planned on the device can have (each topic is written by Gemini Nano later)",
+      "description": "The biggest Learn course, in topics, that Gemini Nano writes when the cloud can be reached; a bigger course is written in the cloud (1 to 12)",
+      "valueType": "NUMBER"
+    },
+    "device_max_input_chars": {
+      "defaultValue": {
+        "value": "6000"
+      },
+      "description": "The most material, in characters, that Gemini Nano gets; a longer document goes to the cloud, which reads all of it (2000 to 20000)",
       "valueType": "NUMBER"
     },
     "tts_model": {

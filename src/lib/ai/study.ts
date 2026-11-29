@@ -1,6 +1,6 @@
 import type { Generator } from "@/hooks/use-study-request";
 import type { QuizQuestion, SummaryData, Where } from "@/types";
-import { generateJson, type JsonSchema, type Preference } from "@/lib/ai/hybrid";
+import { CLOUD_MAX_CHARS, deviceMaxChars, generateJson, type JsonSchema, type Preference } from "@/lib/ai/hybrid";
 
 /**
  * Study content from Firebase AI Logic: a lesson, a summary, a quiz or a flashcard deck.
@@ -67,6 +67,10 @@ export function choiceQuestion(v: unknown, maxOptions = 4): QuizQuestion | null 
     .filter((w) => w && !seen.has(key(w)) && seen.add(key(w)))
     .slice(0, maxOptions - 1);
   if (!q || !correct || !wrong.length) return null;
+  // A small model sometimes writes the whole question into one field ("What is X? a) … b) … correct: c") and
+  // leaves only letters as the answers: drop it rather than show a broken question
+  const letter = /^\(?[a-dA-D][).]?$/;
+  if (/\bcorrect\s*:/i.test(q) || /(^|\s)\(?[aA][).]\s.+\s\(?[bB][).]\s/.test(q) || [correct, ...wrong].every((x) => letter.test(x))) return null;
   const options = [correct, ...wrong];
   // Fisher–Yates: the right answer lands anywhere
   for (let i = options.length - 1; i > 0; i--) {
@@ -123,8 +127,14 @@ Use a block only when the topic really needs one: a jsxgraph for a function or g
 /** Gemini Nano's version: inline formatting only. Its drawing and table code rarely renders, and short rules keep it fast. */
 const DEVICE_RICH = "Formatting: maths in LaTeX between $ signs (e.g. $x^2 - 4$), code in backticks. Plain sentences otherwise.";
 
-/** The device prompt: the cloud prompt with its long formatting rules swapped for the short ones */
-const forDevice = (prompt: string, rules: string): { device: string; cloud: string } => ({ device: prompt.replace(rules, DEVICE_RICH), cloud: prompt });
+/**
+ * The device prompt: the cloud prompt with its long formatting rules swapped for the short ones, and the material
+ * cut to what Gemini Nano can take. The cloud reads the whole document (a long one is sent there to begin with).
+ */
+const forDevice = (prompt: string, rules: string, input: string): { device: string; cloud: string } => ({
+  device: prompt.replace(rules, DEVICE_RICH).replace(material(input, CLOUD_MAX_CHARS), material(input, deviceMaxChars())),
+  cloud: prompt,
+});
 
 const empty = (what: string) => new Error(`The AI's ${what} came back empty. Try again, or add more detail.`);
 
@@ -168,8 +178,8 @@ Only use what the material says.
 ${richRules("A point")}
 
 Material:
-${material(input)}`;
-  return run(forDevice(prompt, richRules("A point")), SUMMARY_SCHEMA, prefer, (raw): SummaryData => {
+${material(input, CLOUD_MAX_CHARS)}`;
+  return run(forDevice(prompt, richRules("A point"), input), SUMMARY_SCHEMA, prefer, (raw): SummaryData => {
     if (!isObj(raw)) throw empty("summary");
     const points = arr(raw.points)
       .map((p): [number, string] => (isObj(p) ? [Math.min(3, Math.max(1, Math.round(Number(p.level)) || 2)), clean(p.text)] : [0, ""]))
@@ -232,8 +242,8 @@ No trick questions, no "all of the above".
 ${richRules("A question")} Options and explanations: inline formatting only.
 
 Material:
-${material(input)}`;
-  return run(forDevice(prompt, richRules("A question")), QUIZ_SCHEMA(n), prefer, (raw): GeneratedQuiz => {
+${material(input, CLOUD_MAX_CHARS)}`;
+  return run(forDevice(prompt, richRules("A question"), input), QUIZ_SCHEMA(n), prefer, (raw): GeneratedQuiz => {
     if (!isObj(raw)) throw empty("quiz");
     const items = arr(raw.questions)
       .map((q) => ({ q: toQuestion(q), tag: isObj(q) ? clean(q.subtopic) : "" }))
@@ -284,8 +294,8 @@ One idea per card, no duplicates. If the material is a vocabulary list, keep its
 ${richRules("The back of a card")} The front: inline formatting only.
 
 Material:
-${material(input)}`;
-  return run(forDevice(prompt, richRules("The back of a card")), DECK_SCHEMA(n), prefer, (raw): GeneratedDeck => {
+${material(input, CLOUD_MAX_CHARS)}`;
+  return run(forDevice(prompt, richRules("The back of a card"), input), DECK_SCHEMA(n), prefer, (raw): GeneratedDeck => {
     if (!isObj(raw)) throw empty("flashcards");
     const seen = new Set<string>();
     const cards = arr(raw.cards)

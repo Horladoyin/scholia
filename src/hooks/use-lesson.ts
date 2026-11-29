@@ -13,6 +13,8 @@ import { findInLibrary, onLibraryChange, saveToLibrary, setLibraryProgress, upda
 
 /** Remote Config `device_max_stalls` (1–10) */
 const maxStalls = () => Math.min(10, Math.max(1, Math.round(rcNumber("device_max_stalls")) || 2));
+/** Remote Config `device_course_max_topics` (1–12): a bigger course is written in the cloud when it can be reached */
+const deviceCourseMax = () => Math.min(12, Math.max(1, Math.round(rcNumber("device_course_max_topics")) || 2));
 
 /** "offline": waiting for the connection to come back (no on-device model here); written as soon as it does */
 export type PartState = "idle" | "writing" | "ready" | "error" | "offline";
@@ -166,14 +168,25 @@ export function useLesson(id: string | null | undefined) {
    * the cloud (unless the user keeps it on the device), so the learner isn't left waiting on every part.
    */
   const stalls = useRef(0);
+  const [stalledOut, setStalledOut] = useState(false);
+  /**
+   * Where to write what's next, on Hybrid: a short lesson on Gemini Nano; a big course (more topics than
+   * device_course_max_topics) in the cloud, like a long document; and everything in the cloud once Nano has got
+   * stuck maxStalls() times. Offline, Nano writes it all. The user's own pick (Cloud, On-device) always wins.
+   */
   const preferNow = useCallback(() => {
     const p = preferFor(saved.current);
-    return p === "device" && stalls.current >= maxStalls() ? "cloud" : p;
+    if (p !== "device" || isOffline()) return p;
+    const big = (live.current.roadmap?.topics.length || 0) > deviceCourseMax();
+    return big || stalls.current >= maxStalls() ? "cloud" : p;
   }, []);
   const noteStall = useCallback((why: string | undefined) => {
     if (!why) return;
     stalls.current++;
-    if (stalls.current === maxStalls() && preferFor(saved.current) === "device") console.info(`[Scholia] Gemini Nano got stuck ${maxStalls()} times (last: ${why}) in this course, so the rest is written in the cloud`);
+    if (stalls.current === maxStalls() && preferFor(saved.current) === "device") {
+      console.info(`[Scholia] Gemini Nano got stuck ${maxStalls()} times (last: ${why}) in this course, so the rest is written in the cloud`);
+      setStalledOut(true);
+    }
   }, []);
 
   const persist = useCallback((s: LessonState) => {
@@ -276,6 +289,7 @@ export function useLesson(id: string | null | undefined) {
       const id = ++run.current;
       writing.current = false;
       stalls.current = 0;
+      setStalledOut(false);
       const input = (r.prompt || "").trim();
       saved.current = { ...r, course: undefined, lesson: undefined, libraryId: undefined };
       if (!input) return;
@@ -289,7 +303,10 @@ export function useLesson(id: string | null | undefined) {
         const key = [JSON.stringify(r.options || {}), input].join("\n");
         let job = planning.get(key);
         if (!job) {
-          job = generateCourseRoadmap(input, r.options || {}, preferFor(r));
+          // The plan shapes the whole course, so on Hybrid the cloud writes it when it can be reached (one quick call);
+          // Gemini Nano plans only offline
+          const p = preferFor(r);
+          job = generateCourseRoadmap(input, r.options || {}, p === "device" && !isOffline() ? "cloud" : p);
           planning.set(key, job);
           const forget = () => planning.delete(key);
           job.then(forget, forget);
@@ -341,6 +358,7 @@ export function useLesson(id: string | null | undefined) {
       if (!c) return false;
       saved.current = r;
       stalls.current = 0;
+      setStalledOut(false);
       set({
         ...EMPTY,
         phase: "ready",
@@ -487,5 +505,16 @@ export function useLesson(id: string | null | undefined) {
     [persist, setTopic, update, preferNow],
   );
 
-  return { ...state, retry, answer, rewrite, goTo };
+  // Why the course is written where it is, when that isn't the user's own pick
+  const hybrid = preferFor(saved.current) === "device" && !state.offline;
+  const topicCount = state.roadmap?.topics.length || 0;
+  const routeNote = !hybrid
+    ? ""
+    : topicCount > deviceCourseMax()
+      ? `This course has ${topicCount} topics, so Scholia writes it in the cloud. Gemini Nano writes short lessons on your device.`
+      : stalledOut
+        ? "Gemini Nano got stuck on this course, so Scholia writes the rest of it in the cloud."
+        : "";
+
+  return { ...state, routeNote, retry, answer, rewrite, goTo };
 }

@@ -334,6 +334,7 @@ export function LearnView() {
                     </span>
                   )}
                 </div>
+                {lesson.routeNote && <p className="ln-route-note">{lesson.routeNote}</p>}
               </header>
 
               <div className="ln-layout">

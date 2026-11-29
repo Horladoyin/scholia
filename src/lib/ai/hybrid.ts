@@ -23,11 +23,24 @@ const cloudModel = () => rcString("hybrid_cloud_model");
  */
 export type Preference = "device" | "cloud" | "device-only";
 
-const MODES: Record<Preference, InferenceMode> = {
+/** "cloud-only" is internal: the cloud writing what Gemini Nano couldn't, with no quiet slip back to the device */
+type Mode = Preference | "cloud-only";
+
+const MODES: Record<Mode, InferenceMode> = {
   device: InferenceMode.PREFER_ON_DEVICE,
   cloud: InferenceMode.PREFER_IN_CLOUD,
   "device-only": InferenceMode.ONLY_ON_DEVICE,
+  "cloud-only": InferenceMode.ONLY_IN_CLOUD,
 };
+
+/**
+ * The most material Gemini Nano gets (Remote Config `device_max_input_chars`, 2000–20000). Its context window is
+ * small (about 9,000 tokens on a mid-range GPU), and a long prompt is slow to start. Anything longer is a long
+ * document: the cloud reads all of it, and the device only when it has to (offline, or On-device only), trimmed.
+ */
+export const deviceMaxChars = () => Math.min(20000, Math.max(2000, Math.round(rcNumber("device_max_input_chars")) || 6000));
+/** The most material the cloud gets (the same cap a file is read to) */
+export const CLOUD_MAX_CHARS = 30000;
 
 /** Can real AI run here? False until the Firebase project config is set. */
 export const hybridConfigured = firebaseConfigured;
@@ -68,7 +81,7 @@ const MAX_MODELS = 12;
  * runaway answer would run to Chrome's output limit (minutes). Chrome reads `signal` from the prompt options,
  * so a model made with one can be stopped; it's made fresh for each request, never cached.
  */
-function model(system: string, prefer: Preference, json?: JsonSchema, images = false, deviceSignal?: AbortSignal): GenerativeModel {
+function model(system: string, prefer: Mode, json?: JsonSchema, images = false, deviceSignal?: AbortSignal): GenerativeModel {
   const cloud = cloudModel();
   const key = `${cloud}\n${prefer}\n${json?.id || ""}\n${images ? "img" : ""}\n${system}`;
   const hit = deviceSignal ? undefined : models.get(key);
@@ -211,8 +224,8 @@ const stallNote = (e: unknown) => (e instanceof DeviceStall ? `${e.message} (it 
 /** One prompt, streamed. Multi-turn chat isn't supported on-device, so callers fold history into the prompt. */
 export async function generate(prompt: PerSide, { system = "", prefer = "device", files = [], onText, signal, deviceLimitMs }: GenerateOptions = {}): Promise<GenerateResult> {
   const images = files.some((f) => f.mimeType.startsWith("image/"));
-  const inCloud = async (): Promise<GenerateResult> => {
-    const res = await model(pick(system, "cloud"), "cloud", undefined, images).generateContentStream(withFiles(pick(prompt, "cloud"), files), signal ? { signal } : undefined);
+  const inCloud = async (mode: Mode = "cloud"): Promise<GenerateResult> => {
+    const res = await model(pick(system, "cloud"), mode, undefined, images).generateContentStream(withFiles(pick(prompt, "cloud"), files), signal ? { signal } : undefined);
     let text = "";
     let source: InferenceSource | undefined;
     for await (const chunk of res.stream) {
@@ -235,7 +248,7 @@ export async function generate(prompt: PerSide, { system = "", prefer = "device"
     if (prefer !== "device" || signal?.aborted) throw e;
     console.warn("[Scholia] on-device attempt failed, answering in the cloud:", stallNote(e));
     onText?.("");
-    return { ...(await inCloud()), fellBack: true };
+    return { ...(await inCloud("cloud-only")), fellBack: true };
   }
 }
 
@@ -264,8 +277,8 @@ function parseJson(text: string): unknown {
  */
 export async function generateJson<T>(prompt: PerSide, json: PerSide<JsonSchema>, { system = "", prefer = "device", signal, files = [], deviceLimitMs }: Omit<GenerateOptions, "onText"> = {}): Promise<JsonResult<T>> {
   const images = files.some((f) => f.mimeType.startsWith("image/"));
-  const inCloud = async (text: string) => {
-    const res = await model(pick(system, "cloud"), "cloud", pick(json, "cloud"), images).generateContent(withFiles(text, files), signal ? { signal } : undefined);
+  const inCloud = async (text: string, mode: Mode) => {
+    const res = await model(pick(system, "cloud"), mode, pick(json, "cloud"), images).generateContent(withFiles(text, files), signal ? { signal } : undefined);
     const where: Where = res.response.inferenceSource === InferenceSource.ON_DEVICE ? "device" : "cloud";
     return { data: parseJson(res.response.text()) as T, where };
   };
@@ -275,14 +288,14 @@ export async function generateJson<T>(prompt: PerSide, json: PerSide<JsonSchema>
   };
   // The cloud blocks an answer that reads too close to published text ("RECITATION": a law's textbook
   // wording, a famous quote): ask once more, in the model's own words
-  const cloud = async () => {
+  const cloud = async (mode: Mode = "cloud") => {
     const text = pick(prompt, "cloud");
     try {
-      return await inCloud(text);
+      return await inCloud(text, mode);
     } catch (e) {
       if (signal?.aborted || !/RECITATION/.test(String(e))) throw e;
       console.warn("[Scholia] answer blocked as too close to published text, asking again in its own words");
-      return await inCloud(`${text}\n\nWrite every sentence in your own words. Don't reproduce any textbook, encyclopedia, quotation or other published text word for word: paraphrase definitions and laws, and state each law in your own plain wording.`);
+      return await inCloud(`${text}\n\nWrite every sentence in your own words. Don't reproduce any textbook, encyclopedia, quotation or other published text word for word: paraphrase definitions and laws, and state each law in your own plain wording.`, mode);
     }
   };
   const t0 = performance.now();
@@ -302,6 +315,6 @@ export async function generateJson<T>(prompt: PerSide, json: PerSide<JsonSchema>
     }
     console.warn("[Scholia] on-device attempt failed, writing it in the cloud:", stallNote(e));
     const t1 = performance.now();
-    return { ...(await cloud()), fellBack: true, ms: since(t1), stalled };
+    return { ...(await cloud("cloud-only")), fellBack: true, ms: since(t1), stalled };
   }
 }
