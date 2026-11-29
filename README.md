@@ -109,10 +109,7 @@ npm run build
 npx -y firebase-tools@latest deploy --only auth,firestore,remoteconfig,hosting
 ```
 
-**Automatically on every push to `main`:** `.github/workflows/firebase-hosting.yml` runs the checks, builds and deploys to Firebase Hosting. It needs, under **Settings › Secrets and variables › Actions**:
-
-- **Variables:** the `NEXT_PUBLIC_*` values from `.env.example` (public client config).
-- **Secret `FIREBASE_SERVICE_ACCOUNT`:** the JSON key of a service account with the **Firebase Hosting Admin** role. Create it in the Google Cloud console under *IAM & Admin › Service accounts*, or let `npx -y firebase-tools@latest init hosting:github` create it and add the secret for you.
+**Automatically on every push to `main`:** `.github/workflows/firebase-hosting.yml` runs the checks, builds and deploys to Firebase Hosting. It signs in to Google Cloud without a key, through Workload Identity Federation: GitHub's OIDC token is exchanged for a short-lived login as a service account with the **Firebase Hosting Admin** role, and the pool only accepts this repository. No secret is stored in GitHub. It needs the `NEXT_PUBLIC_*` values from `.env.example` under **Settings › Secrets and variables › Actions › Variables**. For your own fork, create a pool and provider for `https://token.actions.githubusercontent.com` limited to your repository, let it impersonate your service account, and change the two IDs in the workflow.
 
 **GitHub Pages** (optional, run by hand): set **Settings › Pages › Source** to GitHub Actions, then run *Deploy to GitHub Pages* from the Actions tab. It uses the same variables. Add `<user>.github.io` to Authentication's authorised domains and to the reCAPTCHA key.
 

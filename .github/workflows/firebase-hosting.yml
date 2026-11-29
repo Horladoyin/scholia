@@ -1,13 +1,17 @@
 name: Deploy to Firebase Hosting
 
 # Every push to main: check, build and publish out/ to the live site (the project in .firebaserc).
-# Needs, in the repo's Settings > Secrets and variables > Actions:
-#   Secret    FIREBASE_SERVICE_ACCOUNT   the JSON key of a service account with the "Firebase Hosting Admin" role
-#   Variables NEXT_PUBLIC_FIREBASE_*, NEXT_PUBLIC_GEMINI_MODEL, NEXT_PUBLIC_RECAPTCHA_SITE_KEY (the values in .env.example)
+# Keyless: GitHub's OIDC token is swapped for a short-lived Google login (Workload Identity Federation).
+# Only this repo may use it (the pool's condition), as the github-deploy service account (Firebase Hosting Admin).
+# Needs, in Settings > Secrets and variables > Actions > Variables: the NEXT_PUBLIC_* values from .env.example.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
 
 concurrency:
   group: firebase-hosting
@@ -44,8 +48,8 @@ jobs:
           NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
           NEXT_PUBLIC_GEMINI_MODEL: ${{ vars.NEXT_PUBLIC_GEMINI_MODEL }}
           NEXT_PUBLIC_RECAPTCHA_SITE_KEY: ${{ vars.NEXT_PUBLIC_RECAPTCHA_SITE_KEY }}
-      - uses: FirebaseExtended/action-hosting-deploy@v0
+      - uses: google-github-actions/auth@v2
         with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          channelId: live
+          workload_identity_provider: projects/791540038854/locations/global/workloadIdentityPools/github/providers/scholia-repo
+          service_account: github-deploy@scholia-study-de33c.iam.gserviceaccount.com
+      - run: npx -y firebase-tools@latest deploy --only hosting --project scholia-study-de33c --non-interactive
