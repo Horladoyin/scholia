@@ -6,6 +6,10 @@
 - **Demo video:** _YouTube link_
 - **Built for:** #BuildHybridAI 2026, Web (Chrome) category
 
+| Home | A study guide written on the device | Guided setup in Settings |
+|---|---|---|
+| ![Scholia's Home page](docs/screenshots/home.png) | ![A study guide written by Gemini Nano on the device](docs/screenshots/study-guide.png) | ![The Gemini Nano setup checklist in Settings](docs/screenshots/settings.png) |
+
 ## Why Scholia
 
 Students revise in places with patchy internet, on notes they would rather keep to themselves, and often without money for a paid AI plan. Most AI study tools need all three: a connection, a copy of your notes on someone's server and a subscription.
