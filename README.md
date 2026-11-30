@@ -47,7 +47,7 @@ Structured output keeps the results reliable on both models. Study guides, quizz
 
 **One feature, two prompts.** Study guide, Quiz and Flashcards send Gemini Nano a shorter prompt than the cloud. Nano gets inline formatting only and the part of the material it can take; the cloud gets the full rules and the whole document. The SDK takes a system prompt per side (`onDeviceParams.createOptions.initialPrompts` and `inCloudParams.systemInstruction`), and `generateJson` picks the request text and schema per side too.
 
-**A guard on Gemini Nano.** In testing on a mid-range GPU, Nano sometimes got stuck while held to a JSON schema. It kept writing blank space or the same words until Chrome cut it off, after about five minutes. The SDK doesn't pass a request's abort signal on to Chrome, so Scholia gives Chrome one through the prompt options and watches the answer as it streams. If Nano gets stuck, stops making progress or runs past a time limit, Scholia stops it and the cloud writes that step, usually in a few seconds. With "On-device only", Scholia tries once more on the device instead. The time limit is in Remote Config.
+**A guard on Gemini Nano.** Long JSON answers from Nano on a mid-range GPU can stall, so Scholia watches each answer as it streams. If it stops making progress or runs past a time limit (set in Remote Config), Scholia stops it and the cloud writes that step. With "On-device only", it tries once more on the device instead.
 
 ### Other Firebase products
 
