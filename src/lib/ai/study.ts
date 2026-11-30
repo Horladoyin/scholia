@@ -196,8 +196,8 @@ ${notes ? "Only use facts from the notes, unchanged." : "Only use facts you are 
 - title: "<Subject> Study Guide: <topic>"
 - topic: 2–5 words
 - concept: 2–3 sentences
-- table: title; head: 3–5 columns; rows: each type or stage, short cells
-- formulas: ${notes ? "only formulas written in the notes; most notes have none, then []" : "only if the topic has formulas, else []"}; name, and latex like "a^2 + b^2 = c^2"
+- table: title; head: 3 column names that describe the cells, like "Stage", "What happens", "Example" (never the names of the stages themselves); rows: one per type or stage, its name first, then a few words for each other column
+- formulas: ${notes ? "only formulas written in the notes; most notes have none, then []" : "every formula the topic names or is known for (e.g. F = ma), else []"}; name, and latex like "a^2 + b^2 = c^2"
 - variables: each symbol in the formulas and what it means. Else []
 - takeaways: 4–6; label 1–4 words, text one sentence
 Maths in $…$.
@@ -244,12 +244,16 @@ export function toGuide(raw: unknown, input = ""): GuideData {
   const t = isObj(raw.table) ? raw.table : {};
   // A small model sometimes writes the column names into the table's title ("Step | Location | Process")
   const tableTitle = clean(t.title).includes("|") ? "" : clean(t.title);
-  const head = arr(t.head).map(clean).filter(Boolean).slice(0, 5);
-  const rows = arr(t.rows)
+  const head0 = arr(t.head).map(clean).filter(Boolean).slice(0, 5);
+  const rows0 = arr(t.rows)
     .map((r) => arr(r).map(clean))
     // A row has a name and as many cells as the head: a short one is padded, a row of blanks is dropped
-    .map((r) => (r.length < head.length ? [...r, ...Array(head.length - r.length).fill("")] : r.slice(0, head.length)))
+    .map((r) => (r.length < head0.length ? [...r, ...Array(head0.length - r.length).fill("")] : r.slice(0, head0.length)))
     .filter((r) => r[0] && r.slice(1).some(Boolean));
+  // A column no row fills is dropped (a small model sometimes adds more column names than it writes cells for)
+  const keep = head0.map((_, i) => i === 0 || rows0.some((r) => r[i]));
+  const head = head0.filter((_, i) => keep[i]);
+  const rows = rows0.map((r) => r.filter((_, i) => keep[i]));
   const seen = new Set<string>();
   const takeaways = arr(raw.takeaways)
     .map((x): [string, string] => (isObj(x) ? [label(clean(x.label)), wholeSentences(clean(x.text))] : ["", ""]))
