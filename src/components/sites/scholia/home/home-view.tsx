@@ -521,7 +521,7 @@ export function HomeView() {
           {settings.showExamples !== false && (
             <div className="mx-auto w-full max-w-3xl px-4 md:px-8">
               <h2 className="ex-heading">Try an example</h2>
-              {/* Index cards: a ruled title line, then the prompt on lined paper */}
+              {/* Index cards: the title and what kind of material it is, ruled off, then the start of the notes on lined paper */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {EXAMPLES[tool].map((ex) => {
                   const pick = () => {
@@ -537,7 +537,10 @@ export function HomeView() {
                         <svg className="ex-icon" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
                           {EXAMPLE_ICONS[ex.icon]}
                         </svg>
-                        <span className="ex-title">{ex.title}</span>
+                        <span className="ex-name">
+                          <span className="ex-title">{ex.title}</span>
+                          <span className="ex-kind">{ex.kind}</span>
+                        </span>
                       </span>
                       <span className="ex-lines">{ex.text}</span>
                     </button>

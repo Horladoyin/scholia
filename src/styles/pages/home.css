@@ -379,7 +379,7 @@
         html.dark:where([data-page="home"]) .ai-pick-note { color: #9ca3af; }
         html.dark:where([data-page="home"]) .ai-pick-menu li[aria-checked="true"] .ai-pick-label { color: #a5b4fc; }
         html.dark:where([data-page="home"]) .ai-pick-menu li[aria-disabled="true"] .ai-pick-label { color: #6b7280; }
-        @media (prefers-reduced-motion: reduce) { :where(html[data-page="home"]) .ai-status-icon::after { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { :where(html[data-page="home"]) .ai-status-icon::after { animation: none; } :where(html[data-page="home"]) .ex-card, :where(html[data-page="home"]) .ex-icon { transition: none; } :where(html[data-page="home"]) .ex-card:hover, :where(html[data-page="home"]) .ex-card:hover .ex-icon { transform: none; } }
     
         /* ================= Example prompts: index cards ================= */
         /* Separate, equal cards: a title ruled off in indigo, then the prompt on faint lined paper */
@@ -393,9 +393,13 @@
         }
         :where(html[data-page="home"]) .ex-card:hover { border-color: #4F46E5; box-shadow: 0 8px 20px -10px rgba(17,17,17,.22); transform: translateY(-2px); }
         :where(html[data-page="home"]) .ex-card:focus-visible { outline: 2px solid #4F46E5; outline-offset: 2px; }
-        :where(html[data-page="home"]) .ex-head { display: flex; align-items: center; gap: 8px; padding-bottom: 7px; border-bottom: 1px solid rgba(79,70,229,.45); }
-        :where(html[data-page="home"]) .ex-icon { width: 16px; height: 16px; flex-shrink: 0; color: #4F46E5; }
-        :where(html[data-page="home"]) .ex-title { font-size: 14px; font-weight: 600; color: #111111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        :where(html[data-page="home"]) .ex-head { display: flex; align-items: center; gap: 10px; padding-bottom: 9px; border-bottom: 1px solid rgba(79,70,229,.45); }
+        /* The subject's mark in a solid indigo tile, like a tab on an index card */
+        :where(html[data-page="home"]) .ex-icon { width: 30px; height: 30px; padding: 7px; flex-shrink: 0; color: #fff; background: #4F46E5; border-radius: 8px; transition: transform .2s cubic-bezier(.2,.7,.2,1); }
+        :where(html[data-page="home"]) .ex-card:hover .ex-icon { transform: rotate(-6deg); }
+        :where(html[data-page="home"]) .ex-name { display: flex; flex-direction: column; min-width: 0; }
+        :where(html[data-page="home"]) .ex-title { font-size: 14px; font-weight: 600; line-height: 18px; color: #111111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        :where(html[data-page="home"]) .ex-kind { font-size: 12px; line-height: 16px; color: #6B7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         /* Three ruled lines; the text sits on them (line-height = rule spacing) */
         :where(html[data-page="home"]) .ex-lines {
             display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
@@ -405,6 +409,7 @@
         html.dark:where([data-page="home"]) .ex-card { background: #1e2020; border-color: #2f3131; box-shadow: none; }
         html.dark:where([data-page="home"]) .ex-card:hover { border-color: #818cf8; box-shadow: 0 8px 20px -10px rgba(0,0,0,.6); }
         html.dark:where([data-page="home"]) .ex-head { border-bottom-color: rgba(129,140,248,.45); }
-        html.dark:where([data-page="home"]) .ex-icon { color: #a5b4fc; }
+        html.dark:where([data-page="home"]) .ex-icon { color: #fff; background: #6366f1; }
+        html.dark:where([data-page="home"]) .ex-kind { color: #9ca3af; }
         html.dark:where([data-page="home"]) .ex-title { color: #fff; }
         html.dark:where([data-page="home"]) .ex-lines { color: #a3a3a3; background-image: repeating-linear-gradient(to bottom, transparent 0 23px, rgba(255,255,255,.07) 23px 24px); }

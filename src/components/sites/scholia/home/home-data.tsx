@@ -31,9 +31,9 @@ export const TOOLS: Record<ToolMode, { options: ToolOption[] }> = {
 export const ACCEPT = ".pdf,.docx,.txt,.md,application/pdf,text/plain,text/markdown,image/png,image/jpeg,image/webp";
 
 export const PLACEHOLDERS: Record<ToolMode, string> = {
-  guide: "Name a topic, or paste your notes, for a one-page study guide…",
-  quiz: "Paste your notes to make a quiz…",
-  flashcards: "Paste your notes to turn into flashcards…",
+  guide: "Type a topic, paste your notes or attach a file for a one-page study guide…",
+  quiz: "Type a topic, paste your notes or attach a file to make a quiz…",
+  flashcards: "Type a topic, paste your notes or attach a file to make flashcards…",
 };
 
 export const TITLES: Record<ToolMode, string> = {
@@ -45,6 +45,8 @@ export const TITLES: Record<ToolMode, string> = {
 export interface Example {
   icon: string;
   title: string;
+  /** What kind of material it is, shown under the title */
+  kind: string;
   text: string;
 }
 
@@ -130,32 +132,42 @@ export const EXAMPLE_ICONS: Record<string, ReactNode> = {
 
 export const EXAMPLES: Record<ToolMode, Example[]> = {
   guide: [
-    { icon: "atom", title: "Types of friction", text: "Types of friction (physics)" },
     {
-      icon: "scroll",
-      title: "History lecture notes",
-      text: "The French Revolution began in 1789, driven by debt from foreign wars, food shortages and anger at the privileges of the nobility and clergy. The Estates-General met for the first time since 1614, and the Third Estate declared itself the National Assembly. The storming of the Bastille on 14 July became a symbol of the revolt. Over the next decade France abolished feudal rights, wrote the Declaration of the Rights of Man, executed Louis XVI and went through the Reign of Terror before Napoleon took power in 1799.",
+      icon: "atom",
+      title: "Types of friction",
+      kind: "Physics notes",
+      text: "Friction is a force that opposes motion between two surfaces in contact. There are three main types. Static friction stops a resting object from starting to move; it can grow up to a maximum value, f_s = μ_s N. Kinetic (sliding) friction acts on an object that is already sliding, f_k = μ_k N, and is usually smaller than static friction. Rolling friction acts on a wheel or ball rolling over a surface and is the smallest of the three. N is the normal force pressing the surfaces together, and μ (mu) is the coefficient of friction, a number with no units that depends on the two surfaces.",
     },
     {
-      icon: "flask",
-      title: "Biology textbook page",
-      text: "Cellular respiration is how cells turn glucose into usable energy (ATP). It happens in three stages. Glycolysis takes place in the cytoplasm and splits glucose into two pyruvate molecules, making a small amount of ATP. The Krebs cycle runs in the mitochondria and releases carbon dioxide while loading electron carriers (NADH and FADH2). The electron transport chain, on the inner mitochondrial membrane, uses those carriers to pump protons and produce most of the ATP, with oxygen as the final electron acceptor that forms water.",
+      icon: "leaf",
+      title: "Photosynthesis",
+      kind: "Biology notes",
+      text: "Photosynthesis is how plants make glucose from carbon dioxide and water using light energy. It takes place in the chloroplasts, where the green pigment chlorophyll absorbs light. The overall equation is 6CO2 + 6H2O → C6H12O6 + 6O2. It happens in two stages. The light-dependent reactions take place in the thylakoid membranes: light splits water, releasing oxygen, and makes ATP and NADPH. The Calvin cycle takes place in the stroma: it uses the ATP and NADPH to fix carbon dioxide into glucose. The rate of photosynthesis is limited by light intensity, carbon dioxide concentration and temperature.",
+    },
+    {
+      icon: "scroll",
+      title: "The French Revolution",
+      kind: "History lecture notes",
+      text: "The French Revolution began in 1789, driven by debt from foreign wars, food shortages and anger at the privileges of the nobility and clergy. The Estates-General met for the first time since 1614, and the Third Estate declared itself the National Assembly. The storming of the Bastille on 14 July became a symbol of the revolt. Over the next decade France abolished feudal rights, wrote the Declaration of the Rights of Man, executed Louis XVI and went through the Reign of Terror before Napoleon took power in 1799.",
     },
   ],
   quiz: [
     {
       icon: "atom",
       title: "Physics: Newton's laws",
+      kind: "Physics notes",
       text: "Newton's first law: an object stays at rest or keeps moving at a constant velocity unless a net force acts on it (inertia). Second law: force equals mass times acceleration (F = ma). Third law: for every action there is an equal and opposite reaction. Weight is the force of gravity on a mass (W = mg, with g ≈ 9.8 m/s²). Friction acts opposite to the direction of motion.",
     },
     {
       icon: "scroll",
       title: "History: causes of WWI",
+      kind: "History notes",
       text: "The main causes of World War I are often remembered as MAIN: Militarism (an arms race, especially between Britain and Germany), Alliances (Triple Entente vs Triple Alliance), Imperialism (competition for colonies) and Nationalism. The trigger was the assassination of Archduke Franz Ferdinand in Sarajevo on 28 June 1914 by Gavrilo Princip. Austria-Hungary declared war on Serbia, and the alliance system pulled the other powers in.",
     },
     {
       icon: "drop",
       title: "Geography: water cycle",
+      kind: "Geography notes",
       text: "The water cycle moves water between the land, oceans and atmosphere. Evaporation turns surface water into vapour using heat from the sun; plants add vapour through transpiration. Condensation forms clouds as the vapour cools. Precipitation returns water as rain, snow or hail. Water then collects in rivers, lakes and oceans, or soaks into the ground as groundwater (infiltration), and runoff carries it back to the sea.",
     },
   ],
@@ -163,16 +175,19 @@ export const EXAMPLES: Record<ToolMode, Example[]> = {
     {
       icon: "lang",
       title: "Spanish vocabulary",
+      kind: "A word list",
       text: "la biblioteca = the library\nel cuaderno = the notebook\naprender = to learn\nla pregunta = the question\nla respuesta = the answer\nel examen = the exam\nescribir = to write\nleer = to read\nla tarea = the homework\nentender = to understand",
     },
     {
       icon: "cell",
       title: "Parts of a cell",
+      kind: "Biology notes",
       text: "Nucleus: holds the cell's DNA and controls its activities. Mitochondria: produce energy (ATP) through respiration. Ribosomes: build proteins. Cell membrane: controls what enters and leaves the cell. Cytoplasm: jelly-like fluid where reactions happen. Chloroplasts (plants only): carry out photosynthesis. Cell wall (plants only): gives the cell structure and support. Vacuole: stores water and nutrients.",
     },
     {
       icon: "code",
       title: "JavaScript basics",
+      kind: "Computing notes",
       text: "Variable: a named place to store a value (let, const). Function: a reusable block of code that runs when called. Array: an ordered list of values, e.g. [1, 2, 3]. Object: a collection of key-value pairs. Loop: repeats code (for, while). Conditional: runs code only if something is true (if/else). Promise: represents a value that will be available later. Event listener: runs code when something happens, like a click.",
     },
   ],
