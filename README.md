@@ -24,7 +24,17 @@ Scholia turns that around. When Chrome's built-in model is ready, a study guide,
 
 **Attach your own material** to any tool: PDF, Word (.docx), TXT, Markdown or an image. Each file is turned into text as soon as it's attached. PDFs (with pdf.js) and Word files are read in the browser, offline. Images are read by the AI, by Gemini Nano on the device when it can, and the cloud otherwise. A scanned PDF goes to Gemini in the cloud, since Gemini Nano doesn't take PDFs. ([`src/lib/read-file.ts`](src/lib/read-file.ts))
 
-Also: maths typeset with KaTeX, read-aloud with a Gemini TTS voice, light and dark themes, and an installable app (PWA) that opens offline.
+Also: maths typeset with KaTeX, read-aloud with a Gemini TTS voice, and light and dark themes.
+
+## Offline first
+
+Scholia is an installable app (PWA) built to keep working when the connection doesn't.
+
+- **The whole app is saved on the device.** A service worker ([`scripts/build-sw.mjs`](scripts/build-sw.mjs), Workbox) stores every page, script, font and the PDF reader the first time you visit, so Scholia opens with no internet at all. Install it from Chrome's address bar and it runs in its own window like a desktop app.
+- **The AI is on the device too.** With Gemini Nano downloaded, study guides, quizzes, flashcards and the study chat are all written offline.
+- **Your work is too.** The library is kept in the browser and in Firestore's offline cache. Everything you've made opens offline, and changes sync to your account when you're back online.
+- **Your files are read in the browser.** PDFs and Word files are turned into text on the device, without a connection.
+- **Updates are never forced.** When a new version is ready, a banner offers **Reload**, so a study session is never cut off. The service worker never touches Firebase or sign-in traffic.
 
 ## How it uses Firebase AI Logic
 
@@ -79,7 +89,7 @@ Structured output keeps the results reliable on both models. Study guides, quizz
 
 **To see on-device inference**, use Chrome 148 or later on Windows, macOS, Linux or a Chromebook Plus, with 22 GB of free disk space and either a GPU with more than 4 GB of memory or 16 GB of RAM and 4 CPU cores. **Settings › AI & inference** has a checklist that checks this computer, links to the two Chrome flags to turn on, and downloads the model. Without it, everything still works through the cloud.
 
-To try offline: once the model is downloaded, turn off Wi-Fi and make a study guide. The sidebar shows Internet as Offline and the guide is still written. When a guide was written on the device and you're online, **Write it in the cloud** writes it again with Gemini in the cloud, so you can compare the two.
+To try offline: install the app from Chrome's address bar and, once the model is downloaded, turn off Wi-Fi, open Scholia and make a study guide. The sidebar shows Internet as Offline and the guide is still written. When a guide was written on the device and you're online, **Write it in the cloud** writes it again with Gemini in the cloud, so you can compare the two.
 
 ## Run it yourself
 
