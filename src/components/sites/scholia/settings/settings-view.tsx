@@ -16,6 +16,7 @@ import { Badge, OUTLINE_BTN, Row, Segmented, Switch } from "./controls";
 import { RoutingTelemetry } from "./routing-telemetry";
 import { DeviceSetup } from "./device-setup";
 import { PageMotif } from "@/components/sites/scholia/shell/page-motif";
+import { SiteSelect } from "@/components/sites/scholia/shell/site-select";
 
 type Section = "general" | "ai" | "study" | "data" | "account";
 const SECTIONS: Section[] = ["general", "ai", "study", "data", "account"];
@@ -185,14 +186,19 @@ export function SettingsView() {
                 </div>
                 <div className="set-card">
                   <Row label="Language" help="The language Scholia uses for menus and answers.">
-                    <select className="set-select" value={settings.language} onChange={(e) => update("language", e.target.value)}>
-                      <option value="en">English</option>
-                      <option value="fr">Français</option>
-                      <option value="es">Español</option>
-                      <option value="pt">Português</option>
-                      <option value="de">Deutsch</option>
-                      <option value="yo">Yorùbá</option>
-                    </select>
+                    <SiteSelect
+                      label="Language"
+                      value={settings.language}
+                      onChange={(v) => update("language", v)}
+                      options={[
+                        ["en", "English"],
+                        ["fr", "Français"],
+                        ["es", "Español"],
+                        ["pt", "Português"],
+                        ["de", "Deutsch"],
+                        ["yo", "Yorùbá"],
+                      ]}
+                    />
                   </Row>
                   <Row label="Reduce motion" help="Turn off floating icons and other animations.">
                     <Switch on={settings.reduceMotion} label="Reduce motion" onChange={(v) => update("reduceMotion", v)} />
@@ -279,13 +285,12 @@ export function SettingsView() {
               <SectionBlock id="study" current={section} title="Study">
                 <div className="set-card">
                   <Row label="Default tool" help="The tool that opens when you start a new session.">
-                    <select className="set-select" value={settings.defaultTool} onChange={(e) => update("defaultTool", e.target.value as ToolMode)}>
-                      {TOOL_ORDER.map((t) => (
-                        <option key={t} value={t}>
-                          {LIBRARY_TYPES[t].label}
-                        </option>
-                      ))}
-                    </select>
+                    <SiteSelect<ToolMode>
+                      label="Default tool"
+                      value={settings.defaultTool}
+                      onChange={(v) => update("defaultTool", v)}
+                      options={TOOL_ORDER.map((t) => [t, LIBRARY_TYPES[t].label] as const)}
+                    />
                   </Row>
                   <Row label="Show example prompts" help={'Show the "Try an example" cards on the home page.'}>
                     <Switch on={settings.showExamples} label="Show example prompts" onChange={(v) => update("showExamples", v)} />
@@ -309,23 +314,16 @@ export function SettingsView() {
                             : "Natural Gemini voices. The text is sent to the cloud to be read."
                     }
                   >
-                    <select
-                      className="set-select"
-                      aria-label="Voice"
+                    <SiteSelect
+                      label="Voice"
                       disabled={noVoices}
                       value={selectedVoice}
-                      onChange={(e) => {
+                      onChange={(v) => {
                         voice.stop();
-                        update("ttsVoice", e.target.value);
+                        update("ttsVoice", v);
                       }}
-                    >
-                      <option value="">{`Auto (${DEFAULT_GEMINI_VOICE})`}</option>
-                      {GEMINI_VOICES.map(([name, character]) => (
-                        <option key={name} value={name}>
-                          {`${name}, ${character}`}
-                        </option>
-                      ))}
-                    </select>
+                      options={[["", `Auto (${DEFAULT_GEMINI_VOICE})`] as const, ...GEMINI_VOICES.map(([name, character]) => [name, `${name}, ${character}`] as const)]}
+                    />
                   </Row>
                   <Row label="Speed" help="How fast the voice reads.">
                     <Segmented<number>

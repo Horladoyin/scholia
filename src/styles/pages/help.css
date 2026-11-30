@@ -92,10 +92,7 @@
         :where(html[data-page="help"]) .set-help { margin-top: 2px; font-size: 13px; color: #6b7280; }
         html.dark:where([data-page="help"]) .set-label { color: #fff; }
         html.dark:where([data-page="help"]) .set-help { color: #9ca3af; }
-        :where(html[data-page="help"]) .set-select { height: 36px; min-width: 150px; padding: 0 32px 0 12px; border-radius: 8px; border: 1px solid #e5e7eb; background-color: #fff; font-size: 14px; color: #111111; }
-        html.dark:where([data-page="help"]) .set-select { background-color: #121414; border-color: #292a2a; color: #fff; }
         :where(html[data-page="help"]) .step-n { flex-shrink: 0; width: 22px; height: 22px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: #4F46E5; color: #fff; }
-        :where(html[data-page="help"]) .set-select:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79,70,229,.15); }
         :where(html[data-page="help"]) .switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; border-radius: 9999px; background: #d1d5db; transition: background-color .2s; }
         :where(html[data-page="help"]) .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 9999px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .2s; }
         :where(html[data-page="help"]) .switch[aria-checked="true"] { background: #4F46E5; }

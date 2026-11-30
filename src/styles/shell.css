@@ -258,3 +258,47 @@ html.dark .sb-recent { color: #a3a3a3; }
 html.dark .sb-recent:hover { background: #1e2020; color: #fff; }
 html.dark .sb-recent-icon { color: #6b7280; }
 html.dark .sb-recent:hover .sb-recent-icon { color: #a5b4fc; }
+
+/* ================= The site's scrollbar, everywhere a menu or text box scrolls ================= */
+/* Same as the sidebar's (.sb-scroll): thin, faint, darker on hover. Replaces the browser's default bar. */
+.site-scroll, .opt-menu, .ai-pick-menu, .dd-menu, .acct-menu, .sc-log, textarea { scrollbar-width: thin; scrollbar-color: rgba(17,17,17,.14) transparent; }
+.site-scroll:hover, .opt-menu:hover, .ai-pick-menu:hover, .dd-menu:hover, .acct-menu:hover, .sc-log:hover, textarea:hover { scrollbar-color: rgba(17,17,17,.38) transparent; }
+html.dark :is(.site-scroll, .opt-menu, .ai-pick-menu, .dd-menu, .acct-menu, .sc-log, textarea) { scrollbar-color: rgba(255,255,255,.12) transparent; }
+html.dark :is(.site-scroll, .opt-menu, .ai-pick-menu, .dd-menu, .acct-menu, .sc-log, textarea):hover { scrollbar-color: rgba(255,255,255,.34) transparent; }
+
+/* ================= The site's dropdown (SiteSelect), in place of the browser's <select> ================= */
+/* A field-style button; the menu matches the composer's option menus */
+.dd { position: relative; display: inline-flex; }
+.dd-btn {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; height: 36px; min-width: 150px; max-width: 260px;
+    padding: 0 10px 0 12px; border-radius: 8px; border: 1px solid #e5e7eb; background: #fff;
+    font-size: 14px; color: #111111; text-align: left; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease;
+}
+.dd-btn .dd-v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-btn svg { width: 12px; height: 12px; flex-shrink: 0; color: #6b7280; transition: transform .15s ease; }
+.dd-btn:hover { border-color: #c7c9ce; }
+.dd-btn:focus-visible, .dd.open .dd-btn { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79,70,229,.15); }
+.dd.open .dd-btn svg { transform: rotate(180deg); }
+.dd-btn:disabled { opacity: .5; cursor: not-allowed; }
+html.dark .dd-btn { background: #121414; border-color: #292a2a; color: #fff; }
+html.dark .dd-btn:hover { border-color: #3a3c3c; }
+html.dark .dd-btn:focus-visible, html.dark .dd.open .dd-btn { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(129,140,248,.2); }
+.dd-menu {
+    position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 100%; max-height: 280px; overflow-y: auto;
+    padding: 4px; margin: 0; border-radius: 10px; list-style: none;
+    background: linear-gradient(#fff, #fff) padding-box, linear-gradient(#4F46E5, #4F46E5) border-box;
+    border: 1px solid transparent; box-shadow: 0 18px 40px -12px rgba(17,17,17,.25);
+    opacity: 0; visibility: hidden; transform: translateY(-4px);
+    transition: opacity .12s ease, transform .12s ease, visibility 0s linear .12s;
+}
+.dd.open .dd-menu { opacity: 1; visibility: visible; transform: none; transition: opacity .12s ease, transform .12s ease; }
+html.dark .dd-menu { background: linear-gradient(#1e2020, #1e2020) padding-box, linear-gradient(#4F46E5, #4F46E5) border-box; box-shadow: 0 18px 40px -12px rgba(0,0,0,.6); }
+.dd-menu li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 10px; border-radius: 7px; font-size: 13px; color: #374151; white-space: nowrap; cursor: pointer; }
+.dd-menu li.active { background: #F3F4F6; color: #111827; }
+.dd-menu li[aria-selected="true"] { color: #4F46E5; font-weight: 600; }
+.dd-menu li svg { width: 14px; height: 14px; flex-shrink: 0; visibility: hidden; }
+.dd-menu li[aria-selected="true"] svg { visibility: visible; }
+html.dark .dd-menu li { color: #d1d5db; }
+html.dark .dd-menu li.active { background: #292a2a; color: #fff; }
+html.dark .dd-menu li[aria-selected="true"] { color: #a5b4fc; }
+@media (prefers-reduced-motion: reduce) { .dd-menu, .dd.open .dd-menu, .dd-btn svg { transition: none; } }
