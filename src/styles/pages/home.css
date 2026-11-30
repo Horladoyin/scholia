@@ -400,10 +400,10 @@
         :where(html[data-page="home"]) .ex-name { display: flex; flex-direction: column; min-width: 0; }
         :where(html[data-page="home"]) .ex-title { font-size: 14px; font-weight: 600; line-height: 18px; color: #111111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         :where(html[data-page="home"]) .ex-kind { font-size: 12px; line-height: 16px; color: #6B7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        /* Three ruled lines; the text sits on them (line-height = rule spacing) */
+        /* Two ruled lines; the prompt sits on them (line-height = rule spacing) */
         :where(html[data-page="home"]) .ex-lines {
-            display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
-            min-height: 72px; font-size: 13px; line-height: 24px; color: #4B5563;
+            display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+            min-height: 48px; font-size: 13px; line-height: 24px; color: #4B5563;
             background-image: repeating-linear-gradient(to bottom, transparent 0 23px, #EEF0F3 23px 24px);
         }
         html.dark:where([data-page="home"]) .ex-card { background: #1e2020; border-color: #2f3131; box-shadow: none; }

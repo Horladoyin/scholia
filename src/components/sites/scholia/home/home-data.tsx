@@ -51,6 +51,15 @@ export interface Example {
 }
 
 export const EXAMPLE_ICONS: Record<string, ReactNode> = {
+  orbit: (
+    <>
+      <path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" />
+      <path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" />
+      <circle cx="12" cy="12" r="3" />
+      <circle cx="19" cy="5" r="2" />
+      <circle cx="5" cy="19" r="2" />
+    </>
+  ),
   leaf: (
     <>
       <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
@@ -132,63 +141,18 @@ export const EXAMPLE_ICONS: Record<string, ReactNode> = {
 
 export const EXAMPLES: Record<ToolMode, Example[]> = {
   guide: [
-    {
-      icon: "atom",
-      title: "Types of friction",
-      kind: "Physics notes",
-      text: "Friction is a force that opposes motion between two surfaces in contact. There are three main types. Static friction stops a resting object from starting to move; it can grow up to a maximum value, f_s = μ_s N. Kinetic (sliding) friction acts on an object that is already sliding, f_k = μ_k N, and is usually smaller than static friction. Rolling friction acts on a wheel or ball rolling over a surface and is the smallest of the three. N is the normal force pressing the surfaces together, and μ (mu) is the coefficient of friction, a number with no units that depends on the two surfaces.",
-    },
-    {
-      icon: "leaf",
-      title: "Photosynthesis",
-      kind: "Biology notes",
-      text: "Photosynthesis is how plants make glucose from carbon dioxide and water using light energy. It takes place in the chloroplasts, where the green pigment chlorophyll absorbs light. The overall equation is 6CO2 + 6H2O → C6H12O6 + 6O2. It happens in two stages. The light-dependent reactions take place in the thylakoid membranes: light splits water, releasing oxygen, and makes ATP and NADPH. The Calvin cycle takes place in the stroma: it uses the ATP and NADPH to fix carbon dioxide into glucose. The rate of photosynthesis is limited by light intensity, carbon dioxide concentration and temperature.",
-    },
-    {
-      icon: "scroll",
-      title: "The French Revolution",
-      kind: "History lecture notes",
-      text: "The French Revolution began in 1789, driven by debt from foreign wars, food shortages and anger at the privileges of the nobility and clergy. The Estates-General met for the first time since 1614, and the Third Estate declared itself the National Assembly. The storming of the Bastille on 14 July became a symbol of the revolt. Over the next decade France abolished feudal rights, wrote the Declaration of the Rights of Man, executed Louis XVI and went through the Reign of Terror before Napoleon took power in 1799.",
-    },
+    { icon: "atom", title: "Newton's laws of motion", kind: "Physics", text: "Newton's three laws of motion and the formula F = ma" },
+    { icon: "leaf", title: "Photosynthesis", kind: "Biology", text: "How photosynthesis works: the two stages and the equation" },
+    { icon: "drop", title: "The water cycle", kind: "Geography", text: "The stages of the water cycle" },
   ],
   quiz: [
-    {
-      icon: "atom",
-      title: "Physics: Newton's laws",
-      kind: "Physics notes",
-      text: "Newton's first law: an object stays at rest or keeps moving at a constant velocity unless a net force acts on it (inertia). Second law: force equals mass times acceleration (F = ma). Third law: for every action there is an equal and opposite reaction. Weight is the force of gravity on a mass (W = mg, with g ≈ 9.8 m/s²). Friction acts opposite to the direction of motion.",
-    },
-    {
-      icon: "scroll",
-      title: "History: causes of WWI",
-      kind: "History notes",
-      text: "The main causes of World War I are often remembered as MAIN: Militarism (an arms race, especially between Britain and Germany), Alliances (Triple Entente vs Triple Alliance), Imperialism (competition for colonies) and Nationalism. The trigger was the assassination of Archduke Franz Ferdinand in Sarajevo on 28 June 1914 by Gavrilo Princip. Austria-Hungary declared war on Serbia, and the alliance system pulled the other powers in.",
-    },
-    {
-      icon: "drop",
-      title: "Geography: water cycle",
-      kind: "Geography notes",
-      text: "The water cycle moves water between the land, oceans and atmosphere. Evaporation turns surface water into vapour using heat from the sun; plants add vapour through transpiration. Condensation forms clouds as the vapour cools. Precipitation returns water as rain, snow or hail. Water then collects in rivers, lakes and oceans, or soaks into the ground as groundwater (infiltration), and runoff carries it back to the sea.",
-    },
+    { icon: "orbit", title: "The solar system", kind: "Astronomy", text: "The planets of the solar system and what makes each one different" },
+    { icon: "cell", title: "Parts of a cell", kind: "Biology", text: "The parts of an animal cell and what each one does" },
+    { icon: "scroll", title: "Ancient Egypt", kind: "History", text: "Ancient Egypt: pharaohs, pyramids and the Nile" },
   ],
   flashcards: [
-    {
-      icon: "lang",
-      title: "Spanish vocabulary",
-      kind: "A word list",
-      text: "la biblioteca = the library\nel cuaderno = the notebook\naprender = to learn\nla pregunta = the question\nla respuesta = the answer\nel examen = the exam\nescribir = to write\nleer = to read\nla tarea = the homework\nentender = to understand",
-    },
-    {
-      icon: "cell",
-      title: "Parts of a cell",
-      kind: "Biology notes",
-      text: "Nucleus: holds the cell's DNA and controls its activities. Mitochondria: produce energy (ATP) through respiration. Ribosomes: build proteins. Cell membrane: controls what enters and leaves the cell. Cytoplasm: jelly-like fluid where reactions happen. Chloroplasts (plants only): carry out photosynthesis. Cell wall (plants only): gives the cell structure and support. Vacuole: stores water and nutrients.",
-    },
-    {
-      icon: "code",
-      title: "JavaScript basics",
-      kind: "Computing notes",
-      text: "Variable: a named place to store a value (let, const). Function: a reusable block of code that runs when called. Array: an ordered list of values, e.g. [1, 2, 3]. Object: a collection of key-value pairs. Loop: repeats code (for, while). Conditional: runs code only if something is true (if/else). Promise: represents a value that will be available later. Event listener: runs code when something happens, like a click.",
-    },
+    { icon: "lang", title: "Spanish greetings", kind: "Languages", text: "Common Spanish greetings and their meanings" },
+    { icon: "flask", title: "Chemical symbols", kind: "Chemistry", text: "Common chemical elements and their symbols" },
+    { icon: "code", title: "Python basics", kind: "Computing", text: "Key Python terms for beginners and what they mean" },
   ],
 };
