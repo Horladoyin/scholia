@@ -3,7 +3,7 @@
 **Study with AI that runs on your own computer.** Type a topic or paste your notes, and Scholia writes you a one-page study guide, a quiz or a set of flashcards. Gemini Nano does the work inside Chrome when it can, and Gemini in the cloud steps in when it can't, through Firebase AI Logic hybrid inference.
 
 - **Live app:** https://scholia-study-de33c.web.app
-- **Demo video:** _YouTube link_
+- **Demo video:** https://www.youtube.com/watch?v=jmv8NXFqCfY
 - **Built for:** #BuildHybridAI 2026, Web (Chrome) category
 
 | Home | A study guide written on the device | Guided setup in Settings |
