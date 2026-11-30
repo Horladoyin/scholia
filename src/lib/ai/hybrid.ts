@@ -166,6 +166,11 @@ const IDLE_MS = 30000;
 /** Remote Config `device_time_limit_s` (20–300) */
 export const deviceLimitMs = (share = 1) => Math.round(Math.min(300, Math.max(20, rcNumber("device_time_limit_s") || 90)) * 1000 * share);
 
+/** No connection: the cloud can't take over, so Gemini Nano gets more time and a second go instead */
+const offline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+/** How patient to be with Gemini Nano: offline there's nothing to hand over to, so wait longer */
+const patience = (limitMs?: number) => (offline() ? { idleMs: 90000, limitMs: 300000 } : { idleMs: IDLE_MS, limitMs });
+
 /** Is Gemini Nano ready, and can it take these files (JPEG/PNG only)? */
 async function deviceUsable(files: FilePart[]): Promise<boolean> {
   if (files.some((f) => f.mimeType !== "image/jpeg" && f.mimeType !== "image/png")) return false;
@@ -176,7 +181,7 @@ async function deviceUsable(files: FilePart[]): Promise<boolean> {
  * One request on Gemini Nano, streamed and watched. Stops it (and throws DeviceStall) when it gets stuck, makes
  * no progress for IDLE_MS, or runs past `limitMs`, so the cloud can take over in seconds instead of minutes.
  */
-async function onDevice(make: (signal: AbortSignal) => GenerativeModel, request: Parameters<GenerativeModel["generateContentStream"]>[0], { signal, onText, limitMs = deviceLimitMs() }: { signal?: AbortSignal; onText?: (t: string) => void; limitMs?: number }): Promise<GenerateResult> {
+async function onDevice(make: (signal: AbortSignal) => GenerativeModel, request: Parameters<GenerativeModel["generateContentStream"]>[0], { signal, onText, limitMs = deviceLimitMs(), idleMs = IDLE_MS }: { signal?: AbortSignal; onText?: (t: string) => void; limitMs?: number; idleMs?: number }): Promise<GenerateResult> {
   const ac = new AbortController();
   const stop = () => ac.abort();
   signal?.addEventListener("abort", stop, { once: true });
@@ -188,7 +193,7 @@ async function onDevice(make: (signal: AbortSignal) => GenerativeModel, request:
   const watch = window.setInterval(() => {
     const now = performance.now();
     if (now - t0 > limitMs) reason = `took longer than ${Math.round(limitMs / 1000)}s`;
-    else if (now - lastReal > IDLE_MS) reason = text.trim() ? "stopped making progress" : `hadn't started after ${IDLE_MS / 1000}s`;
+    else if (now - lastReal > idleMs) reason = text.trim() ? "stopped making progress" : `hadn't started after ${idleMs / 1000}s`;
     if (reason) ac.abort();
   }, 1000);
   try {
@@ -250,13 +255,21 @@ export async function generate(prompt: PerSide, { system = "", prefer = "device"
       if (signal?.aborted || prefer === "cloud-only" || !(await deviceUsable(files))) throw e;
       console.warn("[Scholia] the cloud couldn't answer, answering on the device:", e);
       onText?.("");
-      return onDevice((sig) => model(pick(system, "device"), "device", undefined, images, sig), withFiles(pick(prompt, "device"), files), { signal, onText, limitMs: deviceLimitMs });
+      return onDevice((sig) => model(pick(system, "device"), "device", undefined, images, sig), withFiles(pick(prompt, "device"), files), { signal, onText, ...patience(deviceLimitMs) });
     }
   }
+  const onNano = () => onDevice((sig) => model(pick(system, "device"), prefer, undefined, images, sig), withFiles(pick(prompt, "device"), files), { signal, onText, ...patience(deviceLimitMs) });
   try {
-    return await onDevice((sig) => model(pick(system, "device"), prefer, undefined, images, sig), withFiles(pick(prompt, "device"), files), { signal, onText, limitMs: deviceLimitMs });
+    return await onNano();
   } catch (e) {
-    if (prefer !== "device" || signal?.aborted) throw e;
+    if (signal?.aborted) throw e;
+    // Offline the cloud can't take over: a stuck answer gets one more go on the device
+    if (offline() && e instanceof DeviceStall) {
+      console.warn("[Scholia] offline, so trying once more on the device:", stallNote(e));
+      onText?.("");
+      return await onNano();
+    }
+    if (prefer !== "device") throw e;
     console.warn("[Scholia] on-device attempt failed, answering in the cloud:", stallNote(e));
     onText?.("");
     return { ...(await inCloud("cloud-only")), fellBack: true };
@@ -294,7 +307,7 @@ export async function generateJson<T>(prompt: PerSide, json: PerSide<JsonSchema>
     return { data: parseJson(res.response.text()) as T, where };
   };
   const device = async (p: Preference) => {
-    const res = await onDevice((sig) => model(pick(system, "device"), p, pick(json, "device"), images, sig), withFiles(pick(prompt, "device"), files), { signal, limitMs: deviceLimitMs });
+    const res = await onDevice((sig) => model(pick(system, "device"), p, pick(json, "device"), images, sig), withFiles(pick(prompt, "device"), files), { signal, ...patience(deviceLimitMs) });
     return { data: parseJson(res.text) as T, where: res.where };
   };
   // The cloud blocks an answer that reads too close to published text ("RECITATION": a law's textbook
@@ -328,8 +341,8 @@ export async function generateJson<T>(prompt: PerSide, json: PerSide<JsonSchema>
   } catch (e) {
     if (signal?.aborted) throw e;
     const stalled = e instanceof DeviceStall ? e.reason : undefined;
-    if (prefer === "device-only") {
-      // Never leaves the device: a stuck answer gets one more go, a real error doesn't
+    if (prefer === "device-only" || offline()) {
+      // Never leaves the device (On-device only, or no connection): a stuck answer gets one more go, a real error doesn't
       if (!stalled) throw e;
       console.warn("[Scholia] on-device answer failed, trying once more on the device:", stallNote(e));
       const t1 = performance.now();
