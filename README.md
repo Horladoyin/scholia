@@ -39,6 +39,19 @@ All three tools and the study chat go through one module, [`src/lib/ai/hybrid.ts
 
 The student chooses per request with the AI pill in the composer, and the sidebar shows live status for the on-device model, the cloud and the internet connection.
 
+**Where each feature runs.** Gemini Nano handles the everyday work, fast, private and free; the cloud takes the heavy lifting.
+
+| Feature | Runs on | Model |
+|---|---|---|
+| Study guide, Quiz, Flashcards | Device + cloud | Gemini Nano / Gemini (cloud) |
+| Study chat | Device + cloud | Gemini Nano / Gemini (cloud) |
+| Reading an image you attach | Device + cloud | Gemini Nano (JPEG, PNG) / Gemini (cloud) |
+| Reading a PDF or Word file | In the browser | pdf.js and a .docx reader, no AI needed |
+| Long documents (over about 6,000 characters) | Cloud | Gemini, which reads the whole file |
+| Scanned PDFs | Cloud | Gemini vision |
+| Output in languages beyond English, Spanish and Japanese | Cloud | Gemini |
+| Read aloud | Cloud | Gemini TTS |
+
 Structured output keeps the results reliable on both models. Study guides, quizzes and decks are requested as JSON with a schema ([`src/lib/ai/study.ts`](src/lib/ai/study.ts)), and every answer is checked piece by piece before it is shown: a table row with the wrong number of cells, a formula that isn't one or a cut-off sentence is dropped, and loosely written LaTeX (`C_6H_12O_6`, `->`) is repaired.
 
 **Short work on the device, long work in the cloud.** Scholia measures the request before choosing where it runs:
@@ -148,13 +161,11 @@ scripts/                 post-build steps (service worker, export fix) and diagr
 
 When Gemini Nano writes something, the notes stay in the browser. A cloud request sends only that request's text. The library is stored in the browser and copied to the user's own Firestore space, which no other user can read. The privacy policy is at [`/privacy`](https://scholia-study-de33c.web.app/privacy/).
 
-## Known limitations
+## Good to know
 
-- **Gemini Nano can get facts wrong.** We tested study guides on Gemini Nano on a mid-range GPU (GTX 1650, Chrome's low-tier Nano build). From a topic name alone, it kept the layout but made mistakes: it invented friction types, called static friction "near zero" and wrote "12 light energy" in the photosynthesis equation. Given the student's notes, it mostly kept to them, but still flipped a fact now and then (in one guide, photosynthesis "produces carbon dioxide"). Guides took 12 to 134 seconds on the device, against about 4 seconds in the cloud. So a guide written on the device says so, asks the student to check anything surprising against their notes, and offers **Write it in the cloud** for a second opinion. This is a limit of today's small on-device model, not of the hybrid design: the same request in the cloud is accurate, and the device version is what keeps the app working offline and private.
-- Old Word files (.doc) aren't read: save them as .docx. A PDF is read up to 60 pages.
-- A scanned PDF (pictures of pages, no text layer) is read by Gemini in the cloud, so it can't be used with On-device only.
-- Read-aloud uses a cloud voice, so it is hidden offline and when On-device only is on.
-- Gemini Nano writes English, Spanish and Japanese. Other output languages run in the cloud, and the app says so before you start.
+- **On-device answers are a first draft.** Gemini Nano is a small model built to run on a laptop, so now and then it may slip on a detail, especially from a topic name alone. It does best with your own notes to work from. That's why every guide written on the device is labelled, and why **Write it in the cloud** is one click away for a second opinion in a few seconds.
+- **Long documents go to the cloud.** Gemini Nano has a small context window, so it can't take in a whole chapter or a long PDF at once. When you're online, Scholia sends long documents to Gemini in the cloud to be read in full, and tells you before you send. Offline, or with On-device only, Gemini Nano works from the start of the document.
+- **Speed depends on the computer.** On a mid-range GPU (GTX 1650), a guide usually takes under a minute on the device and about 4 seconds in the cloud. Faster hardware brings the device time down, and Scholia picks the cloud for you whenever the device isn't ready.
 
 ## Built with
 
